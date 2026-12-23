@@ -93,4 +93,93 @@ const timer=setInterval(()=>{
  }
 },170);
 </script>
+
+<style>
+#gameui{position:fixed;z-index:30;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+#gameui button,#shop button{pointer-events:auto;border:1px solid #4ed8cb;background:#0b202beF;color:#eaffff;border-radius:10px;padding:10px 13px;font-weight:700}
+#wallet{margin-left:auto;color:#bafff2;background:#09202beF;border:1px solid #397b7c;border-radius:10px;padding:10px 13px;font-weight:bold}
+#shop{display:none;position:fixed;z-index:40;inset:8% 5%;overflow:auto;background:linear-gradient(145deg,#102d3b,#07111b);border:2px solid #4ed8cb;border-radius:18px;padding:20px;color:#efffff;box-shadow:0 0 45px #000b}
+#shop h2{margin-top:0;color:#9efff1}#shopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.cosmetic{border:1px solid #35606b;background:#142b37;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cosmetic strong{color:#c5fff5}.cosmetic small{color:#9bb8c0}
+#shopclose{float:right}#shopnote{color:#9bb8c0;font-size:13px}
+</style>
+<div id="gameui">
+ <button data-map="forest">🌲 Forest</button><button data-map="horror">👻 Horror</button><button data-map="up">⬆️ Only Up</button><button data-map="staff">🔒 Staff Room</button><button id="shopopen">🛍️ Cosmetics Shop</button>
+ <div id="wallet">🍌 4,000</div>
+</div>
+<section id="shop">
+ <button id="shopclose">Close ✕</button><h2>Cosmetics Shop</h2>
+ <p>Buy cosmetics with Adventure Coins. Your coins and purchases are saved on this device.</p>
+ <div id="shopgrid"></div>
+ <p id="shopnote">Daily-style reward: +100 coins every 34 hours. The timer continues while the game is closed.</p>
+ <p id="rewardtimer"></p>
+</section>
+<script>
+(()=>{
+ const KEY='gorillaAdventureEconomyV1';
+ const now=Date.now(), interval=34*60*60*1000;
+ let data; try{data=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){data=null}
+ if(!data||typeof data.coins!=='number')data={coins:4000,lastReward:now,owned:[],equipped:''};
+ if(!Array.isArray(data.owned))data.owned=[];
+ if(typeof data.lastReward!=='number')data.lastReward=now;
+ function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+ function claim(){const elapsed=Date.now()-data.lastReward;if(elapsed>=interval){const count=Math.floor(elapsed/interval);data.coins+=count*100;data.lastReward+=count*interval;save()}}
+ const items=[
+  {id:'crown',name:'Golden Crown',price:900,emoji:'👑',color:'#ffd447',kind:'crown'},
+  {id:'halo',name:'Neon Halo',price:700,emoji:'💫',color:'#56fff0',kind:'halo'},
+  {id:'horns',name:'Demon Horns',price:650,emoji:'😈',color:'#e64a55',kind:'horns'},
+  {id:'glasses',name:'Pixel Shades',price:500,emoji:'🕶️',color:'#58b9ff',kind:'glasses'},
+  {id:'antenna',name:'Alien Antenna',price:450,emoji:'👽',color:'#79ff70',kind:'antenna'},
+  {id:'topper',name:'Blue Beanie',price:350,emoji:'🧢',color:'#347de0',kind:'beanie'},
+  {id:'gold',name:'Gold Wristband',price:300,emoji:'✨',color:'#ffd447',kind:'wrist'}
+ ];
+ const wallet=document.querySelector('#wallet'),grid=document.querySelector('#shopgrid'),timer=document.querySelector('#rewardtimer');
+ function render(){
+  wallet.textContent='🍌 '+data.coins.toLocaleString();
+  grid.innerHTML='';
+  for(const item of items){
+   const owned=data.owned.includes(item.id),equipped=data.equipped===item.id;
+   const card=document.createElement('div');card.className='cosmetic';
+   card.innerHTML='<strong>'+item.emoji+' '+item.name+'</strong><small>'+item.price.toLocaleString()+' coins</small>';
+   const btn=document.createElement('button');btn.textContent=owned?(equipped?'Equipped ✓':'Equip'):'Buy';
+   btn.onclick=()=>{if(!owned){if(data.coins<item.price){btn.textContent='Not enough coins';return}data.coins-=item.price;data.owned.push(item.id)}data.equipped=equipped?'':item.id;save();applyCosmetic()};
+   card.appendChild(btn);grid.appendChild(card);
+  }
+  const remain=Math.max(0,interval-(Date.now()-data.lastReward));
+  const h=Math.floor(remain/3600000),m=Math.floor(remain%3600000/60000),s=Math.floor(remain%60000/1000);
+  timer.textContent=remain===0?'Your +100 coin reward is ready! Open the shop to claim it.':'Next +100 coin reward in '+h+'h '+m+'m '+s+'s';
+ }
+ function applyCosmetic(){
+  const camera=document.querySelector('[camera]');if(!camera)return;
+  let old=document.querySelector('#equipped-cosmetic');if(old)old.remove();
+  const item=items.find(x=>x.id===data.equipped);if(!item)return;
+  const g=document.createElement('a-entity');g.id='equipped-cosmetic';
+  if(item.kind==='crown'||item.kind==='beanie'){const shape=document.createElement('a-cone');shape.setAttribute('radius-bottom',item.kind==='crown'?.25:.3);shape.setAttribute('radius-top',item.kind==='crown'?.13:.24);shape.setAttribute('height',.22);shape.setAttribute('position','0 .34 -.42');shape.setAttribute('material','color:'+item.color+';metalness:.35');g.appendChild(shape)}
+  else if(item.kind==='halo'){const ring=document.createElement('a-torus');ring.setAttribute('radius','.25');ring.setAttribute('radius-tubular','.025');ring.setAttribute('position','0 .42 -.42');ring.setAttribute('material','color:'+item.color+';emissive:'+item.color);g.appendChild(ring)}
+  else if(item.kind==='glasses'){const bar=document.createElement('a-box');bar.setAttribute('width','.48');bar.setAttribute('height','.09');bar.setAttribute('depth','.04');bar.setAttribute('position','0 .03 -.43');bar.setAttribute('material','color:'+item.color);g.appendChild(bar)}
+  else if(item.kind==='horns'){for(const x of [-.2,.2]){const horn=document.createElement('a-cone');horn.setAttribute('radius-bottom','.09');horn.setAttribute('radius-top','0');horn.setAttribute('height','.28');horn.setAttribute('position',x+' .3 -.42');horn.setAttribute('rotation',x<0?'0 0 18':'0 0 -18');horn.setAttribute('material','color:'+item.color);g.appendChild(horn)}}
+  else if(item.kind==='antenna'){const stem=document.createElement('a-cylinder');stem.setAttribute('radius','.025');stem.setAttribute('height','.28');stem.setAttribute('position','0 .32 -.42');stem.setAttribute('material','color:'+item.color);g.appendChild(stem);const orb=document.createElement('a-sphere');orb.setAttribute('radius','.09');orb.setAttribute('position','0 .48 -.42');orb.setAttribute('material','color:'+item.color+';emissive:'+item.color);g.appendChild(orb)}
+  else {const band=document.createElement('a-torus');band.setAttribute('radius','.18');band.setAttribute('radius-tubular','.035');band.setAttribute('position','0 -.28 -.42');band.setAttribute('rotation','90 0 0');band.setAttribute('material','color:'+item.color);g.appendChild(band)}
+  camera.appendChild(g);
+ }
+ document.querySelector('#shopopen').onclick=()=>{claim();document.querySelector('#shop').style.display='block';render()};
+ document.querySelector('#shopclose').onclick=()=>document.querySelector('#shop').style.display='none';
+ const destinations={
+  forest:{pos:'0 1.6 5',label:'FOREST HUB'},
+  horror:{pos:'-13 1.6 -3',label:'HORROR MAP'},
+  up:{pos:'13 1.6 -3',label:'ONLY UP'},
+  staff:{pos:'0 1.6 8',label:'STAFF ROOM'}
+ };
+ document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const d=destinations[b.dataset.map];document.querySelector('#player').setAttribute('position',d.pos);document.querySelector('#hint').textContent='Now visiting: '+d.label+' — movement is still yours to build.'});
+ // Add a dedicated shop building beside the hub.
+ const world=document.querySelector('#world');
+ const shop=document.createElement('a-entity');shop.setAttribute('id','cosmetics-building');
+ shop.innerHTML='<a-box position="20 1.5 8" width="8" height="3" depth="7" material="color:#173747;metalness:.25;roughness:.55"></a-box><a-box position="20 1.25 4.42" width="2.4" height="2.5" depth=".12" material="color:#06131b;emissive:#0b4e50;emissiveIntensity:.5"></a-box><a-text value="COSMETICS SHOP" position="20 3.45 4.25" align="center" width="6" color="#9ffff0"></a-text><a-text value="Open the shop menu\nwith the button above" position="20 1.6 4.2" align="center" width="3" color="#ffffff"></a-text><a-entity light="type:point;color:#42e5d2;intensity:1.2;distance:12" position="20 3 8"></a-entity>';
+ world.appendChild(shop);
+ claim();render();applyCosmetic();
+ setInterval(()=>{claim();render()},1000);
+})();
+</script>
+
 </body></html>
