@@ -48,6 +48,28 @@ document.querySelector('#ownerBots').onclick=()=>{selectMode('infection');spawnB
 document.querySelector('#ownerClear').onclick=()=>clearBots();
 document.querySelector('#ownerSpawn').onclick=()=>{player.object3D.position.set(0,0,6);velocity.set(0,0,0);lastSafePosition.set(0,0,6);lastPlayerPosition.set(0,0,6);};
 document.querySelector('#ownerAntiCheat').onclick=()=>{antiCheatEnabled=!antiCheatEnabled;document.querySelector('#acStatus').textContent=antiCheatEnabled?'ON':'OFF';document.querySelector('#acStatus').style.color=antiCheatEnabled?'#9cff82':'#ff9b82';};
+function equipModerationHammer(kind){
+ moderationHammer=kind;
+ if(hammerEntity)hammerEntity.remove();
+ const root=document.createElement('a-entity');root.setAttribute('id','moderationHammer');root.setAttribute('position','0 -.08 -.35');root.setAttribute('rotation','0 0 0');right.appendChild(root);hammerEntity=root;
+ const handle=document.createElement('a-cylinder');handle.setAttribute('position','0 0 0');handle.setAttribute('rotation','90 0 0');handle.setAttribute('height','.48');handle.setAttribute('radius','.045');handle.setAttribute('material','color:#80502d;roughness:1');root.appendChild(handle);
+ const head=document.createElement('a-box');head.setAttribute('position','0 .02 -.22');head.setAttribute('width','.42');head.setAttribute('height','.2');head.setAttribute('depth','.18');head.setAttribute('material','color:'+(kind==='kick'?'#55a9e8':'#e7b83f')+';metalness:.25;roughness:.6');root.appendChild(head);
+ document.querySelector('#hammerStatus').textContent=kind==='kick'?'Kick Hammer':'Ban Hammer';
+ hint.textContent=(kind==='kick'?'Kick':'Ban')+' Hammer equipped. Move close to a bot and press the right controller trigger.';
+}
+document.querySelector('#equipKickHammer').onclick=()=>equipModerationHammer('kick');
+document.querySelector('#equipBanHammer').onclick=()=>equipModerationHammer('ban');
+function useModerationHammer(){
+ if(moderationHammer==='none'||!running)return;
+ const hand=handWorld(right),group=document.querySelector('#bots');
+ let target=null,best=1.5;
+ [...group.children].forEach(bot=>{if(bot.getAttribute('visible')===false)return;const p=new THREE.Vector3();bot.object3D.getWorldPosition(p);const d=p.distanceTo(hand);if(d<best){best=d;target=bot;}});
+ if(!target){hint.textContent='No bot close enough to hit.';return;}
+ if(moderationHammer==='kick'){target.parentNode.removeChild(target);hint.textContent='Bot kicked from this local session.';}
+ else{target.setAttribute('visible','false');target.dataset.banned='true';hint.textContent='Bot banned from this local test session.';}
+}
+right.addEventListener('triggerdown',useModerationHammer);
+
 document.querySelector('#start').addEventListener('click',()=>{gameTools.style.display='flex';applyCosmetic();});
 document.querySelector('#menuToggle').addEventListener('click',()=>{gameTools.style.display='none';shopPanel.style.display='none';ownerPanel.style.display='none';});
 saveShop();
@@ -102,6 +124,10 @@ button:active{transform:scale(.98)}button.selected{background:#78b84b;color:#102
 <div class="toolRow"><span>Anti-cheat</span><b id="acStatus" style="color:#9cff82">ON</b></div>
 <div class="toolRow"><span>Anti-cheat action</span><button id="ownerAntiCheat">Toggle</button></div>
 <div class="toolRow"><span>Last detection</span><b id="acLast">None</b></div>
+<div class="toolRow"><span>Moderation tools</span><button id="equipKickHammer">Equip Kick Hammer</button></div>
+<div class="toolRow"><span>Ban tool</span><button id="equipBanHammer">Equip Ban Hammer</button></div>
+<div class="toolRow"><span>Equipped</span><b id="hammerStatus">None</b></div>
+<p style="font-size:12px;color:#c5d9bd">Equip a hammer, then press the controller trigger near a bot. These local test tools affect NPC bots only.</p>
 <p style="font-size:12px;color:#c5d9bd">These controls only affect your current browser session. They are not online moderation tools.</p>
 <button class="closeTool" id="closeOwner">CLOSE PANEL</button></div></div>
 
@@ -162,6 +188,7 @@ const player=document.querySelector('#player'),left=document.querySelector('#lef
 const hint=document.querySelector('#hint'),tagstatus=document.querySelector('#tagstatus'),menu=document.querySelector('#menu');
 let mode='casual',running=false,infected=false,velocity=new THREE.Vector3(),previous=new Map(),colliders=[],lastTick=0;
 let antiCheatEnabled=true,acLastDetection='None',lastSafePosition=new THREE.Vector3(0,0,6),lastPlayerPosition=new THREE.Vector3(0,0,6),suspiciousTicks=0;
+let moderationHammer='none',hammerEntity=null;
 document.querySelector('#casual').onclick=()=>selectMode('casual');
 document.querySelector('#infection').onclick=()=>selectMode('infection');
 function selectMode(m){mode=m;document.querySelector('#casual').classList.toggle('selected',m==='casual');document.querySelector('#infection').classList.toggle('selected',m==='infection');tagstatus.textContent=m.toUpperCase();document.querySelector('#start').textContent='ENTER '+m.toUpperCase();}
