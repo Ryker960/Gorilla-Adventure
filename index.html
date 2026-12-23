@@ -98,14 +98,14 @@ const timer=setInterval(()=>{
 #gameui{position:fixed;z-index:30;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
 #gameui button,#shop button{pointer-events:auto;border:1px solid #4ed8cb;background:#0b202beF;color:#eaffff;border-radius:10px;padding:10px 13px;font-weight:700}
 #wallet{margin-left:auto;color:#bafff2;background:#09202beF;border:1px solid #397b7c;border-radius:10px;padding:10px 13px;font-weight:bold}
-#shop{display:none;position:fixed;z-index:40;inset:8% 5%;overflow:auto;background:linear-gradient(145deg,#102d3b,#07111b);border:2px solid #4ed8cb;border-radius:18px;padding:20px;color:#efffff;box-shadow:0 0 45px #000b}
+#discordStatus{color:#bafff2;background:#09202beF;border:1px solid #397b7c;border-radius:10px;padding:10px 13px;font-weight:bold;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#shop{display:none;position:fixed;z-index:40;inset:8% 5%;overflow:auto;background:linear-gradient(145deg,#102d3b,#07111b);border:2px solid #4ed8cb;border-radius:18px;padding:20px;color:#efffff;box-shadow:0 0 45px #000b}
 #shop h2{margin-top:0;color:#9efff1}#shopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
 .cosmetic{border:1px solid #35606b;background:#142b37;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .cosmetic strong{color:#c5fff5}.cosmetic small{color:#9bb8c0}
 #shopclose{float:right}#shopnote{color:#9bb8c0;font-size:13px}
 </style>
 <div id="gameui">
- <button data-map="forest">🌲 Forest</button><button data-map="horror">👻 Horror</button><button data-map="up">⬆️ Only Up</button><button data-map="staff">🔒 Staff Room</button><button id="shopopen">🛍️ Cosmetics Shop</button>
+ <button data-map="forest">🌲 Forest</button><button data-map="horror">👻 Horror</button><button data-map="up">⬆️ Only Up</button><button data-map="staff">🔒 Staff Room</button><button id="shopopen">🛍️ Cosmetics Shop</button><button id="discordLink">🔗 Link Discord</button><div id="discordStatus">Discord: Not linked</div>
  <div id="wallet">🍌 4,000</div>
 </div>
 <section id="shop">
@@ -179,6 +179,54 @@ const timer=setInterval(()=>{
  world.appendChild(shop);
  claim();render();applyCosmetic();
  setInterval(()=>{claim();render()},1000);
+})();
+</script>
+
+
+<script>
+(()=> {
+ const CLIENT_ID='1585347241831567564';
+ const REDIRECT_URI=location.origin+location.pathname;
+ const status=document.querySelector('#discordStatus');
+ const button=document.querySelector('#discordLink');
+ const PROFILE_KEY='gorillaAdventureDiscordProfile';
+ const showProfile=()=>{try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');if(p&&p.username){status.textContent='Discord: '+p.username;button.textContent='✓ Discord Linked';}else{status.textContent='Discord: Not linked';button.textContent='🔗 Link Discord';}}catch(e){status.textContent='Discord: Not linked';}};
+ const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const randomVerifier=()=>{const a=new Uint8Array(32);crypto.getRandomValues(a);return b64url(a);};
+ async function start(){
+  try{
+   const verifier=randomVerifier(), state=randomVerifier();
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+   const challenge=b64url(digest);
+   sessionStorage.setItem('ga_discord_verifier',verifier);
+   sessionStorage.setItem('ga_discord_state',state);
+   const q=new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:REDIRECT_URI,scope:'identify',state,code_challenge:challenge,code_challenge_method:'S256'});
+   location.href='https://discord.com/oauth2/authorize?'+q.toString();
+  }catch(e){alert('Discord login could not start. Open the game using its HTTPS GitHub Pages address.');}
+ }
+ async function finish(){
+  const params=new URLSearchParams(location.search), code=params.get('code');
+  if(!code)return;
+  const state=params.get('state'), savedState=sessionStorage.getItem('ga_discord_state'), verifier=sessionStorage.getItem('ga_discord_verifier');
+  history.replaceState({},document.title,REDIRECT_URI);
+  if(!state||!savedState||state!==savedState||!verifier){alert('Discord link failed: security check did not match. Please try again.');return;}
+  try{
+   const body=new URLSearchParams({client_id:CLIENT_ID,grant_type:'authorization_code',code,redirect_uri:REDIRECT_URI,code_verifier:verifier});
+   const tokenRes=await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+   const token=await tokenRes.json();
+   if(!tokenRes.ok||!token.access_token)throw new Error(token.error_description||token.error||'Token exchange failed');
+   const meRes=await fetch('https://discord.com/api/users/@me',{headers:{Authorization:'Bearer '+token.access_token}});
+   const me=await meRes.json();
+   if(!meRes.ok||!me.id)throw new Error('Could not read Discord profile');
+   localStorage.setItem(PROFILE_KEY,JSON.stringify({id:me.id,username:me.global_name||me.username,linkedAt:Date.now()}));
+   sessionStorage.removeItem('ga_discord_verifier');sessionStorage.removeItem('ga_discord_state');
+   showProfile();
+   alert('Discord linked! Welcome, '+(me.global_name||me.username)+'.');
+  }catch(e){alert('Discord linking failed: '+e.message+' Please try again.');}
+ }
+ button.addEventListener('click',start);
+ showProfile();
+ finish();
 })();
 </script>
 
