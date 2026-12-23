@@ -75,6 +75,7 @@ add('a-box',{position:'-17 1 -8.43',width:2.8,height:2,depth:.12,material:'color
 add('a-torus',{position:'-17 1 -8.35',radius:1.55,radiusTubular:.22,material:'color:#6c776c'});
 for(let i=0;i<8;i++)add('a-box',{position:(7+i*.8)+' 1.1 -20',width:.72,height:.14,depth:2.1,material:'color:#8b6744'});
 // collision geometry is collected after the world has loaded
+const scene=document.querySelector('#scene');
 const player=document.querySelector('#player'),left=document.querySelector('#leftHand'),right=document.querySelector('#rightHand');
 const hint=document.querySelector('#hint'),tagstatus=document.querySelector('#tagstatus'),menu=document.querySelector('#menu');
 let mode='casual',running=false,infected=false,velocity=new THREE.Vector3(),previous=new Map(),colliders=[],lastTick=0;
