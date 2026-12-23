@@ -242,6 +242,38 @@ const timer=setInterval(()=>{
   document.querySelector('#hint').textContent='Now playing '+names[i]+'! Arcade cabinet '+(i+1)+' selected. (Game mode prototype)';
  }));
 
+
+ // Extra environmental dressing to make each destination feel like a place, not a blockout.
+ const add=(parent,tag,attrs)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;};
+ const forestDetails=document.createElement('a-entity');forestDetails.id='forest-environment-details';
+ // Winding dirt trail through the hub.
+ for(let i=0;i<13;i++){const z=7-i*2.3;add(forestDetails,'a-box',{position:(Math.sin(i*.55)*1.5)+' .035 '+z,rotation:'0 '+(Math.sin(i)*10)+' 0',width:'3.2',height:'.07',depth:'2.1',material:'color:#796044;roughness:1'});}
+ // Additional varied trees, branch limbs, roots and ground plants.
+ for(let i=0;i<24;i++){const x=-22+(i*9.7)%44,z=-27+((i*13.1)%48);if(Math.abs(x)<4&&z>0)continue;const h=3.5+(i%4)*.65;add(forestDetails,'a-cylinder',{position:x+' '+(h/2)+' '+z,radius:(.22+(i%3)*.07),height:h,material:'color:#493426;roughness:1'});add(forestDetails,'a-cone',{position:x+' '+(h+1.1)+' '+z,radiusBottom:(1.5+(i%3)*.3),radiusTop:'.08',height:3.2,material:'color:'+(i%2?'#254b31':'#315b38')+';roughness:1'});for(let b=0;b<2;b++)add(forestDetails,'a-cylinder',{position:(x+(b?-.65:.65))+' '+(h*.55)+' '+z,rotation:(b?'0 0 -55':'0 0 55'),radius:'.09',height:1.8,material:'color:#493426'});}
+ for(let i=0;i<38;i++){const x=-18+(i*7.3)%36,z=-25+((i*5.9)%44);add(forestDetails,'a-sphere',{position:x+' .18 '+z,scale:'.28 .18 .35',material:'color:'+(i%2?'#496f3d':'#68864b')+';roughness:1'});}
+ world.appendChild(forestDetails);
+ // Horror zone: moonlit graveyard, broken fence, dead trees and lanterns.
+ const horrorDetails=document.createElement('a-entity');horrorDetails.id='horror-environment-details';
+ add(horrorDetails,'a-plane',{position:'-13 .06 -5',rotation:'-90 0 0',width:'18',height:'18',material:'color:#25282a;roughness:1'});
+ for(let i=0;i<9;i++){const x=-21+i*2;add(horrorDetails,'a-box',{position:x+' .65 -14',width:'1.5',height:'1.3',depth:'.18',rotation:'0 0 '+(i%2?4:-4),material:'color:#777873;roughness:1'});add(horrorDetails,'a-box',{position:x+' 1.38 -14',width:'1.1',height:'.12',depth:'.2',material:'color:#777873'});}
+ for(let i=0;i<6;i++){const x=-20+i*2.8,z=-1-(i%2)*5;add(horrorDetails,'a-cylinder',{position:x+' 2.2 '+z,radius:'.16',height:4.4,rotation:'0 0 '+(i%2?8:-10),material:'color:#292521'});for(let b=0;b<3;b++)add(horrorDetails,'a-cylinder',{position:(x+(b-1)*.6)+' 3.2 '+z,radius:'.07',height:2,rotation:'0 0 '+(b*35-40),material:'color:#292521'});}
+ for(let i=0;i<4;i++){add(horrorDetails,'a-cylinder',{position:(-19+i*4)+' 1.2 -12',radius:'.09',height:2.4,material:'color:#4a4338'});add(horrorDetails,'a-sphere',{position:(-19+i*4)+' 2.5 -12',radius:'.18',material:'color:#ff4b27;emissive:#a51b08;emissiveIntensity:1.4'});}
+ world.appendChild(horrorDetails);
+ // Only Up: industrial construction site with scaffold poles, hazard stripes and rooftop platforms.
+ const upDetails=document.createElement('a-entity');upDetails.id='only-up-details';
+ for(let i=0;i<5;i++){const x=10.5+i*.9;add(upDetails,'a-cylinder',{position:x+' '+(1+i*.8)+' -6',radius:'.055',height:3+i*.5,material:'color:#555e67;metalness:.5'});add(upDetails,'a-cylinder',{position:(x+.45)+' '+(1.8+i*.8)+' -6',rotation:'0 0 90',radius:'.045',height:1.8,material:'color:#a2a8a8'});}
+ for(let i=0;i<7;i++)add(upDetails,'a-box',{position:(11+i*.65)+' .58 -4.2',width:'.5',height:'.12',depth:'.12',rotation:'0 0 -25',material:'color:#f2c84b'}); 
+ add(upDetails,'a-box',{position:'14 1.1 -4',width:'2.5',height:'.35',depth:'1.2',material:'color:#6c7378;roughness:.9'});
+ world.appendChild(upDetails);
+ // Food court finishing: ceiling beams, pendant lights, menu boards, food displays and queue rails.
+ for(let x=18;x<=42;x+=4){add(food,'a-box',{position:x+' 5.7 12',width:'.16',height:'.18',depth:22,material:'color:#59616a'});add(food,'a-cylinder',{position:x+' 4.8 7',radius:'.055',height:1.2,material:'color:#b9a77f'});add(food,'a-sphere',{position:x+' 4.15 7',radius:'.24',material:'color:#ffe4a0;emissive:#ffb84d;emissiveIntensity:.45'});}
+ for(let i=0;i<3;i++){const x=22+i*8;add(food,'a-box',{position:x+' 3.5 3.55',width:6.2,height:'.12',depth:'.12',material:'color:#d4c7a5'});add(food,'a-box',{position:x+' .55 7',width:'.12',height:1.1,depth:'.12',material:'color:#665344'});}
+ add(food,'a-box',{position:'30 5.9 12',width:30,height:'.18',depth:24,material:'color:#d4d0c4'});
+ // Arcade finishing: carpet lanes, ceiling strips, side wall trim and cabinet marquee lights.
+ for(let i=0;i<5;i++){add(arcade,'a-box',{position:(18+i*6)+' .045 -18',width:'.12',height:'.035',depth:21,material:'color:'+(i%2?'#3a2354':'#164a65')});}
+ for(let i=0;i<4;i++){add(arcade,'a-box',{position:(21+i*6)+' 2.95 -10.65',width:2.1,height:'.12',depth:'.12',material:'color:'+(i%2?'#ff4dbe':'#42dfff')+';emissive:'+(i%2?'#a31b70':'#087b9b')+';emissiveIntensity:.7'});}
+ add(arcade,'a-box',{position:'30 5.8 -18',width:30,height:'.18',depth:24,material:'color:#17172b'});
+
  claim();render();applyCosmetic();
  setInterval(()=>{claim();render()},1000);
 })();
