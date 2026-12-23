@@ -330,6 +330,63 @@ const timer=setInterval(()=>{
  for(let i=0;i<5;i++){prop(arcade,'a-cylinder',{position:(18+i*6)+' 5.55 -18',radius:'.28',height:'.12',material:'color:#d5d9ff;emissive:#7b8bff;emissiveIntensity:.6'});}
  for(let i=0;i<6;i++){prop(arcade,'a-box',{position:(17+i*4.8)+' 2.3 -29.65',width:'2.6',height:'1.1',depth:'.12',material:'color:'+(i%2?'#273a63':'#42265d')+';metalness:.25'});}
 
+
+ // Third environment pass: natural ground variation, dense foliage, rock formations and atmospheric details.
+ // Lightweight primitive dressing only; the player's movement code remains untouched.
+ const nature=document.createElement('a-entity');nature.id='natural-world-pass';
+ // Forest undergrowth: layered ferns, grass clumps, small plants and mossy stones.
+ for(let i=0;i<76;i++){
+  const x=-24+((i*17.37)%48), z=-29+((i*11.83)%52);
+  if((Math.abs(x)<3.5&&z>-2&&z<9)||(x<-8&&x>-18&&z>-11&&z<1))continue;
+  const h=.22+(i%5)*.075, c=['#42633b','#557746','#71864b','#354f35'][i%4];
+  prop(nature,'a-cone',{position:x+' '+(h/2)+' '+z,radiusBottom:'.16',radiusTop:'.015',height:h,rotation:(i*19%18)+' '+(i*37%360)+' '+(i*13%16-8),material:'color:'+c+';roughness:1'});
+  if(i%3===0)prop(nature,'a-sphere',{position:x+' .12 '+z,scale:'.24 .12 .2',material:'color:#647d49;roughness:1'});
+ }
+ // Larger boulders with smaller stones around their bases.
+ for(let i=0;i<18;i++){
+  const x=-23+(i*8.1)%46,z=-27+(i*9.7)%48;
+  if(Math.abs(x)<5&&z>0)continue;
+  prop(nature,'a-dodecahedron',{position:x+' '+(.35+(i%3)*.12)+' '+z,scale:(.65+(i%4)*.18)+' '+(.5+(i%3)*.13)+' '+(.7+(i%2)*.2),rotation:(i*13)+' '+(i*29)+' '+(i*7),material:'color:'+(i%2?'#68736d':'#59665f')+';roughness:1'});
+  for(let j=0;j<2;j++)prop(nature,'a-dodecahedron',{position:(x+(j?-.8:.75))+' .16 '+(z+.35),scale:'.28 .2 .32',material:'color:#727c72;roughness:1'});
+ }
+ // Tree roots and bark bands give the trunks more believable silhouettes.
+ for(let i=0;i<24;i++){
+  const x=-22+(i*9.1)%44,z=-28+(i*12.7)%50;
+  if(Math.abs(x)<4&&z>0)continue;
+  for(let b=0;b<3;b++)prop(nature,'a-cylinder',{position:(x+(b-1)*.38)+' .16 '+(z+.12),rotation:'0 0 '+(b*28-28),radius:'.09',height:1.05,material:'color:#59402d;roughness:1'});
+ }
+ // Mushroom clusters and fallen branches as small environmental landmarks.
+ for(let i=0;i<13;i++){
+  const x=-21+(i*3.9)%42,z=-24+(i*7.2)%44;
+  prop(nature,'a-cylinder',{position:x+' .13 '+z,radius:'.045',height:'.26',material:'color:#e1d8c2'});
+  prop(nature,'a-sphere',{position:x+' .29 '+z,scale:'.19 .09 .19',material:'color:'+(i%2?'#b84c3e':'#d6a45a')+';roughness:.8'});
+ }
+ // Atmospheric lamps and scattered wall/ground details for the horror destination.
+ for(let i=0;i<7;i++){
+  const x=-21+i*2.7,z=-16;
+  prop(nature,'a-cylinder',{position:x+' 1.45 '+z,radius:'.055',height:2.9,material:'color:#34302b;roughness:1'});
+  prop(nature,'a-box',{position:x+' 2.95 '+z,width:'.42',height:'.16',depth:'.42',material:'color:#332a22'});
+  prop(nature,'a-sphere',{position:x+' 2.72 '+z,radius:'.13',material:'color:#ff9a45;emissive:#b83b12;emissiveIntensity:.7'});
+ }
+ // More architectural depth in the food court: storefront glazing, tiled floor insets and plants.
+ for(let i=0;i<6;i++){
+  const x=17+i*4.8;
+  prop(nature,'a-box',{position:x+' 3.25 .27',width:3.9,height:2.1,depth:'.045',material:'color:#5b8790;metalness:.15;roughness:.25;opacity:.48;transparent:true'});
+  prop(nature,'a-box',{position:x+' 2.18 .22',width:'.07',height:2.2,depth:'.08',material:'color:#d1c9b6;metalness:.25'});
+ }
+ for(let i=0;i<8;i++){
+  const x=17+(i%4)*8,z=9+Math.floor(i/4)*7;
+  prop(nature,'a-cylinder',{position:x+' .38 '+z,radius:'.34',height:'.7',material:'color:#765b43'});
+  prop(nature,'a-sphere',{position:x+' 1.05 '+z,scale:'.55 .75 .55',material:'color:#39704b;roughness:1'});
+ }
+ // Arcade cabinet side illumination and wall-mounted poster frames.
+ for(let i=0;i<4;i++){
+  const x=21+i*6;
+  prop(nature,'a-box',{position:x+' 1.15 -10.59',width:'.08',height:1.9,depth:'.06',material:'color:'+(i%2?'#ff55cb':'#43dfff')+';emissive:'+(i%2?'#b11a7d':'#087a9a')+';emissiveIntensity:.65'});
+  prop(nature,'a-box',{position:x+' 3.75 -29.48',width:2.7,height:1.5,depth:'.1',material:'color:'+(i%2?'#3a285a':'#1b4055')+';metalness:.25;roughness:.5'});
+  prop(nature,'a-box',{position:x+' 3.75 -29.39',width:2.35,height:1.15,depth:'.035',material:'color:'+(i%2?'#9b4cbb':'#277b9a')+';emissive:'+(i%2?'#57236d':'#10465b')+';emissiveIntensity:.25'});
+ }
+ world.appendChild(nature);
  claim();render();applyCosmetic();
  setInterval(()=>{claim();render()},1000);
 })();
