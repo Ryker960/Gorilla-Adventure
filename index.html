@@ -1,501 +1,145 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gorilla Adventure</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gorilla Adventure — Forest</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b;font-family:Arial,sans-serif}
-#loading{position:fixed;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%);width:min(82vw,440px);box-sizing:border-box;padding:22px 18px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#efffff;background:linear-gradient(145deg,#09202beF,#07111beF);border:1px solid #45d9ca;border-radius:18px;box-shadow:0 0 35px #18c9b455;transition:opacity .8s;backdrop-filter:blur(8px)}
-#loading h1{font-size:clamp(2rem,7vw,5rem);letter-spacing:.09em;text-align:center;margin:0 18px;text-shadow:0 0 28px #24d8c5}
-#loading p{letter-spacing:.22em;color:#8bd9d4;text-align:center}
-.track{width:min(70vw,420px);height:9px;background:#233b49;border-radius:10px;overflow:hidden;margin-top:22px}
-#bar{height:100%;width:0;background:linear-gradient(90deg,#1ab5aa,#b6fff0);box-shadow:0 0 18px #35e7d1}
-#percent{color:#a4f7ec;margin-top:10px}
-#hint{position:fixed;z-index:10;left:50%;bottom:18px;transform:translateX(-50%);color:white;background:#07111bcc;padding:10px 16px;border-radius:8px;text-align:center;font-size:13px;max-width:90vw}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09150e;font-family:Arial,sans-serif}
+#menu{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#06150dcc,#07140eee),radial-gradient(ellipse at center,#315d35,#07140e);color:#fff}
+.panel{width:min(92vw,520px);padding:26px;border:2px solid #8bcf68;border-radius:22px;background:#10271fee;box-shadow:0 15px 60px #0009;text-align:center}
+h1{font-size:clamp(30px,8vw,54px);margin:0 0 6px;color:#c7ff9d;text-shadow:0 3px 20px #65b94c}
+.sub{color:#c5d9bd;margin:8px 0 22px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:2px solid #9bd977;background:#244d2b;color:#fff;border-radius:13px;padding:15px 12px;font-weight:800;font-size:16px;cursor:pointer}
+button:active{transform:scale(.98)}button.selected{background:#78b84b;color:#10200e;border-color:#e3ffc9}
+#start{width:100%;margin-top:14px;background:#b6ed7e;color:#15260e;font-size:19px}
+#help{font-size:13px;line-height:1.55;color:#d2e2ca;margin:16px 0 0}
+#hud{position:fixed;z-index:10;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:white;font-weight:bold;text-shadow:0 2px 4px #000}
+.pill{background:#10271ddd;border:1px solid #9bd977;border-radius:10px;padding:9px 12px}
+#tagstatus{color:#c8ff9e}
+#hint{position:fixed;z-index:9;bottom:12px;left:50%;transform:translateX(-50%);background:#10271ddd;color:#fff;padding:9px 13px;border-radius:10px;font-size:12px;text-align:center;max-width:92vw}
+#menuToggle{pointer-events:auto;position:fixed;right:12px;top:60px;z-index:11;padding:8px 10px;font-size:12px;display:none}
 </style>
 </head>
 <body>
-<div id="loading"><p>3D WORLD LOADING</p><h1>GORILLA ADVENTURE</h1><p>GETTING THE MAIN MAP READY</p><div class="track"><div id="bar"></div></div><div id="percent">0%</div><p id="loadstatus">PREPARING YOUR WORLD...</p></div>
-<div id="hint">Movement is intentionally left for you to build. Use WASD to explore this desktop preview.</div>
-<a-scene id="game" embedded renderer="colorManagement:true; physicallyCorrectLights:true; antialias:true" shadow="type:pcfsoft" background="color: #07111b">
- <a-assets timeout="10000"></a-assets>
- <a-entity light="type:ambient;color:#b7c9d1;intensity:0.55"></a-entity>
- <a-entity light="type:directional;color:#fff0d5;intensity:1.1;castShadow:true" position="-5 12 4"></a-entity>
- <!-- sealed arrival chamber -->
- <a-entity id="arrival" visible="true">
-  <a-box position="0 0 -4" width="8" height=".35" depth="8" material="color:#182a35;roughness:.75"></a-box>
-  <a-box position="0 2 -8" width="8" height="4" depth=".25" material="color:#142c37;metalness:.45;roughness:.4"></a-box>
-  <a-box position="-4 2 -4" width=".25" height="4" depth="8" material="color:#102631"></a-box>
-  <a-box position="4 2 -4" width=".25" height="4" depth="8" material="color:#102631"></a-box>
-  <a-box position="0 4 -4" width="8" height=".25" depth="8" material="color:#102631"></a-box>
-  <a-torus position="0 2.2 -7.82" radius="1.3" radius-tubular=".045" rotation="0 0 0" animation="property:rotation;to:0 360 360;dur:5000;loop:true;easing:linear" material="color:#38e4d0;emissive:#087d77;emissiveIntensity:1.2"></a-torus>\n  <a-torus position="0 2.2 -7.8" radius="1.05" radius-tubular=".018" rotation="65 0 0" animation="property:rotation;to:425 360 360;dur:7000;loop:true;easing:linear" material="color:#b6fff0;emissive:#38e4d0;emissiveIntensity:.8"></a-torus>\n  <a-box id="loading3dbar" position="0 .85 -7.78" width="2.8" height=".12" depth=".08" scale=".01 1 1" material="color:#42e5d2;emissive:#087d77;emissiveIntensity:1"></a-box>\n  <a-text value="LOADING MAIN MAP" align="center" width="4" position="0 .55 -7.7" color="#b9fff5"></a-text>
-  <a-text value="GORILLA ADVENTURE" align="center" width="6" position="0 2.2 -7.7" color="#b9fff5"></a-text>
-  <a-text value="PLEASE WAIT..." align="center" width="4" position="0 1.45 -7.7" color="#8accc8"></a-text>
-  <a-entity light="type:point;color:#28d8ca;intensity:1.8;distance:9" position="0 3 -4"></a-entity>
- </a-entity>
- <!-- main forest destination -->
- <a-entity id="world" visible="false">
-  <a-plane rotation="-90 0 0" width="100" height="100" material="color:#344b32;roughness:1"></a-plane>
-  <a-sky color="#82979b"></a-sky>
-  <!-- forest trunks and layered canopies -->
-  <a-cylinder position="-9 2 -10" radius=".55" height="4" material="color:#493326"></a-cylinder><a-sphere position="-9 5 -10" radius="2.8" material="color:#193e2c;roughness:1"></a-sphere>
-  <a-cylinder position="9 2 -12" radius=".6" height="4" material="color:#493326"></a-cylinder><a-sphere position="9 5 -12" radius="3" material="color:#20452d"></a-sphere>
-  <a-cylinder position="-15 2 4" radius=".6" height="4" material="color:#493326"></a-cylinder><a-sphere position="-15 5 4" radius="3" material="color:#1d422c"></a-sphere>
-  <a-cylinder position="15 2 5" radius=".6" height="4" material="color:#493326"></a-cylinder><a-sphere position="15 5 5" radius="3" material="color:#1d422c"></a-sphere>
-  <a-cylinder position="-4 2 -20" radius=".5" height="4" material="color:#493326"></a-cylinder><a-sphere position="-4 5 -20" radius="2.5" material="color:#244b32"></a-sphere>
-  <a-cylinder position="5 2 -23" radius=".5" height="4" material="color:#493326"></a-cylinder><a-sphere position="5 5 -23" radius="2.5" material="color:#244b32"></a-sphere>
-  <!-- rock clusters -->
-  <a-dodecahedron position="-4 .6 -5" radius="1.1" material="color:#68736d;roughness:1"></a-dodecahedron>
-  <a-dodecahedron position="5 .45 -8" radius=".8" material="color:#626d68"></a-dodecahedron>
-  <a-text value="FOREST HUB" position="0 3 -10" align="center" width="8" color="#efffe8"></a-text>
-  <!-- horror portal and eerie cabin -->
-  <a-box position="-13 1.5 -5" width="7" height="3" depth="7" material="color:#101316;roughness:1"></a-box>
-  <a-box position="-13 3.3 -5" width="8" height=".25" depth="8" material="color:#292a2b"></a-box>
-  <a-box position="-13 1.1 -8.45" width="2.2" height="2.2" depth=".12" material="color:#4b1719;emissive:#4b090d;emissiveIntensity:.5"></a-box>
-  <a-text value="HORROR" position="-13 3.8 -8" align="center" width="5" color="#ff4a4a"></a-text>
-  <a-entity light="type:point;color:#ff2525;intensity:1.5;distance:12" position="-13 2.8 -5"></a-entity>
-  <a-plane position="-13 .03 -5" rotation="-90 0 0" width="12" height="12" material="color:#171a1c"></a-plane>
-  <a-fog type="exponential" color="#182027" density=".035"></a-fog>
-  <!-- Only Up tower with varied colored platforms -->
-  <a-text value="ONLY UP" position="13 2.5 -7" align="center" width="5" color="#b6eaff"></a-text>
-  <a-box position="13 .3 -7" width="5" height=".5" depth="5" material="color:#394b60"></a-box>
-  <a-box position="13 1.2 -7" width="2.4" height=".35" depth="2.4" material="color:#2c9caa"></a-box>
-  <a-box position="14.5 2.4 -8" width="2" height=".35" depth="2" material="color:#527dc1"></a-box>
-  <a-box position="12 3.6 -9.5" width="2" height=".35" depth="2" material="color:#8b6bc1"></a-box>
-  <a-box position="13.5 4.8 -11" width="2" height=".35" depth="2" material="color:#c18b55"></a-box>
-  <a-box position="12 6 -12.5" width="2" height=".35" depth="2" material="color:#b6a84e"></a-box>
-  <!-- staff room -->
-  <a-box position="0 1.5 14" width="9" height="3" depth="7" material="color:#252e3a;metalness:.35"></a-box>
-  <a-box position="0 1.2 10.42" width="2" height="2.4" depth=".12" material="color:#101820"></a-box>
-  <a-text value="STAFF ONLY" position="0 3.4 10.1" align="center" width="5" color="#54d9ff"></a-text>
-  <a-box position="0 .9 12.5" width="3.5" height=".25" depth="1.3" material="color:#46515b"></a-box>
-  <a-box position="0 1.55 12.1" width="2.2" height=".8" depth=".12" material="color:#07121c;emissive:#063d50;emissiveIntensity:.7"></a-box>
-  <a-text value="OWNER PANEL\nMovement is yours to add" position="0 1.55 12" align="center" width="2" color="#9df4ff"></a-text>
- </a-entity>
- <a-entity id="player" position="0 1.6 0">
-  <a-camera wasd-controls="acceleration:25" look-controls="pointerLockEnabled:true">
-   <a-cursor color="#9affed" fuse="false"></a-cursor>
-  </a-camera>
- </a-entity>
+<div id="menu"><div class="panel">
+<h1>GORILLA ADVENTURE</h1><div class="sub">FOREST • CLIMB • PLAY</div>
+<div class="modes"><button id="casual" class="selected">🌿 CASUAL</button><button id="infection">🦠 INFECTION</button></div>
+<button id="start">ENTER FOREST</button>
+<p id="help">QUEST VR: Put on your headset, open this GitHub Pages page, then press ENTER VR. Push your controller hands against the ground and scenery to move. Desktop preview: WASD + mouse.</p>
+</div></div>
+<div id="hud"><div class="pill">🌲 FOREST</div><div class="pill" id="tagstatus">CASUAL</div></div>
+<button id="menuToggle">MODE MENU</button>
+<div id="hint">Choose a mode to begin.</div>
+<a-scene id="scene" renderer="antialias:false;colorManagement:true;physicallyCorrectLights:false" vr-mode-ui="enabled:true;enterVRButton: true" background="color:#9bb6a0" fog="type:linear;color:#9bb6a0;near:25;far:85">
+<a-assets></a-assets>
+<a-entity light="type:ambient;color:#d9e9d1;intensity:0.75"></a-entity>
+<a-entity light="type:directional;color:#fff2d8;intensity:1.15" position="-8 15 6"></a-entity>
+<a-sky color="#9bb6a0"></a-sky>
+<a-entity id="forest">
+<a-plane id="ground" rotation="-90 0 0" width="110" height="110" position="0 0 0" material="color:#476b3d;roughness:1"></a-plane>
+<!-- forest trees -->
+</a-entity>
+<a-entity id="player" position="0 0 6">
+<a-camera id="camera" position="0 1.6 0" wasd-controls="enabled:false" look-controls="pointerLockEnabled:true"></a-camera>
+<a-entity id="leftHand" oculus-touch-controls="hand:left"><a-sphere radius=".13" material="color:#d8a06c;roughness:.8"></a-sphere></a-entity>
+<a-entity id="rightHand" oculus-touch-controls="hand:right"><a-sphere radius=".13" material="color:#d8a06c;roughness:.8"></a-sphere></a-entity>
+<a-sphere position="0 .92 -.12" radius=".43" scale=".9 1.05 .72" material="color:#765033;roughness:1"></a-sphere>
+<a-sphere position="0 .92 -.43" radius=".25" scale=".82 .85 .35" material="color:#c69b70;roughness:1"></a-sphere>
+</a-entity>
+<a-entity id="bots"></a-entity>
 </a-scene>
 <script>
-const scene=document.querySelector('#game'), arrival=document.querySelector('#arrival'), world=document.querySelector('#world');
-const bar=document.querySelector('#bar'), percent=document.querySelector('#percent'), status=document.querySelector('#loadstatus'), loading=document.querySelector('#loading'), player=document.querySelector('#player');
-let value=0;
-const timer=setInterval(()=>{
- value=Math.min(100,value+Math.ceil(Math.random()*8));
- bar.style.width=value+'%'; percent.textContent=value+'%'; const bar3d=document.querySelector('#loading3dbar'); if(bar3d){bar3d.setAttribute('scale',Math.max(.01,value/100)+' 1 1');bar3d.setAttribute('position',(-1.4+1.4*Math.max(.01,value/100))+' .85 -7.78');}
- if(value>=100){
-  clearInterval(timer); status.textContent='WORLD READY';
-  setTimeout(()=>{arrival.setAttribute('visible','false');world.setAttribute('visible','true');player.setAttribute('position','0 1.6 5');loading.style.opacity='0';setTimeout(()=>loading.remove(),850);document.querySelector('#hint').textContent='Desktop preview: click to look, WASD to move. Add your own Gorilla locomotion in game.js.';},500);
- }
-},170);
-</script>
-
-<style>
-#gameui{position:fixed;z-index:30;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
-#gameui button,#shop button{pointer-events:auto;border:1px solid #4ed8cb;background:#0b202beF;color:#eaffff;border-radius:10px;padding:10px 13px;font-weight:700}
-#wallet{margin-left:auto;color:#bafff2;background:#09202beF;border:1px solid #397b7c;border-radius:10px;padding:10px 13px;font-weight:bold}
-#discordStatus{color:#bafff2;background:#09202beF;border:1px solid #397b7c;border-radius:10px;padding:10px 13px;font-weight:bold;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#shop{display:none;position:fixed;z-index:40;inset:8% 5%;overflow:auto;background:linear-gradient(145deg,#102d3b,#07111b);border:2px solid #4ed8cb;border-radius:18px;padding:20px;color:#efffff;box-shadow:0 0 45px #000b}
-#shop h2{margin-top:0;color:#9efff1}#shopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
-.cosmetic{border:1px solid #35606b;background:#142b37;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.cosmetic strong{color:#c5fff5}.cosmetic small{color:#9bb8c0}
-#shopclose{float:right}#shopnote{color:#9bb8c0;font-size:13px}
-</style>
-<div id="gameui">
- <button data-map="forest">🌲 Forest</button><button data-map="horror">👻 Horror</button><button data-map="up">⬆️ Only Up</button><button data-map="staff">🔒 Staff Room</button><button id="shopopen">🛍️ Cosmetics Shop</button><button data-map="food">🍔 Food Court</button><button data-map="arcade">🕹️ Arcade</button><button id="discordLink">🔗 Link Discord</button><div id="discordStatus">Discord: Not linked</div>
- <div id="wallet">🍌 4,000</div>
-</div>
-<section id="shop">
- <button id="shopclose">Close ✕</button><h2>Cosmetics Shop</h2>
- <p>Buy cosmetics with Adventure Coins. Your coins and purchases are saved on this device.</p>
- <div id="shopgrid"></div>
- <p id="shopnote">Daily-style reward: +100 coins every 34 hours. The timer continues while the game is closed.</p>
- <p id="rewardtimer"></p>
-</section>
-<script>
-(()=>{
- const KEY='gorillaAdventureEconomyV1';
- const now=Date.now(), interval=34*60*60*1000;
- let data; try{data=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){data=null}
- if(!data||typeof data.coins!=='number')data={coins:4000,lastReward:now,owned:[],equipped:''};
- if(!Array.isArray(data.owned))data.owned=[];
- if(typeof data.lastReward!=='number')data.lastReward=now;
- function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
- function claim(){const elapsed=Date.now()-data.lastReward;if(elapsed>=interval){const count=Math.floor(elapsed/interval);data.coins+=count*100;data.lastReward+=count*interval;save()}}
- const items=[
-  {id:'crown',name:'Golden Crown',price:900,emoji:'👑',color:'#ffd447',kind:'crown'},
-  {id:'halo',name:'Neon Halo',price:700,emoji:'💫',color:'#56fff0',kind:'halo'},
-  {id:'horns',name:'Demon Horns',price:650,emoji:'😈',color:'#e64a55',kind:'horns'},
-  {id:'glasses',name:'Pixel Shades',price:500,emoji:'🕶️',color:'#58b9ff',kind:'glasses'},
-  {id:'antenna',name:'Alien Antenna',price:450,emoji:'👽',color:'#79ff70',kind:'antenna'},
-  {id:'topper',name:'Blue Beanie',price:350,emoji:'🧢',color:'#347de0',kind:'beanie'},
-  {id:'gold',name:'Gold Wristband',price:300,emoji:'✨',color:'#ffd447',kind:'wrist'}
- ];
- const wallet=document.querySelector('#wallet'),grid=document.querySelector('#shopgrid'),timer=document.querySelector('#rewardtimer');
- function render(){
-  wallet.textContent='🍌 '+data.coins.toLocaleString();
-  grid.innerHTML='';
-  for(const item of items){
-   const owned=data.owned.includes(item.id),equipped=data.equipped===item.id;
-   const card=document.createElement('div');card.className='cosmetic';
-   card.innerHTML='<strong>'+item.emoji+' '+item.name+'</strong><small>'+item.price.toLocaleString()+' coins</small>';
-   const btn=document.createElement('button');btn.textContent=owned?(equipped?'Equipped ✓':'Equip'):'Buy';
-   btn.onclick=()=>{if(!owned){if(data.coins<item.price){btn.textContent='Not enough coins';return}data.coins-=item.price;data.owned.push(item.id)}data.equipped=equipped?'':item.id;save();applyCosmetic()};
-   card.appendChild(btn);grid.appendChild(card);
+// Procedural forest scenery: simple meshes keep the Quest browser build lightweight.
+const forest=document.querySelector('#forest');
+function add(tag,attrs,parent=forest){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e}
+let seed=4817;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<48;i++){
+ const a=i*2.399,x=Math.cos(a)*(7+rand()*23),z=Math.sin(a)*(7+rand()*23),h=4.5+rand()*3.5,r=.38+rand()*.25;
+ add('a-cylinder',{position:x+' '+h/2+' '+z,radius:r,height:h,material:'color:#5b402b;roughness:1'});
+ for(let j=0;j<3;j++)add('a-sphere',{position:x+' '+(h*.72+j*.65)+' '+z,radius:1.8-j*.18,scale:(1+rand()*.35)+ ' '+(.8+rand()*.35)+' '+(1+rand()*.35),material:'color:'+['#285735','#356b3d','#417747'][Math.floor(rand()*3)]+';roughness:1'});
+ // roots
+ for(let j=0;j<3;j++)add('a-cylinder',{position:(x+Math.cos(j*2.1)*.55)+' .22 '+(z+Math.sin(j*2.1)*.55),rotation:'0 0 90',radius:.13,height:1.2,material:'color:#59402e'});
+}
+for(let i=0;i<22;i++){const x=(rand()-.5)*46,z=(rand()-.5)*48;if(Math.abs(x)<4&&Math.abs(z)<7)continue;add('a-dodecahedron',{position:x+' '+(.3+rand()*.4)+' '+z,scale:(.6+rand())+' '+(.5+rand()*.6)+' '+(.7+rand()*.7),material:'color:#727c70;roughness:1'});}
+for(let i=0;i<45;i++){const x=(rand()-.5)*55,z=(rand()-.5)*55;add('a-cone',{position:x+' .28 '+z,radiusBottom:.17,radiusTop:.01,height:.55,rotation:(rand()*20)+' '+(rand()*360)+' '+(rand()*20),material:'color:'+['#416d3b','#5d8143','#77904b'][i%3]+';roughness:1'});}
+// central stump and climbable rock formations
+add('a-cylinder',{position:'0 .55 -8',radius:1.25,height:1.1,material:'color:#765438;roughness:1'});
+add('a-dodecahedron',{position:'-5 1 -11',scale:'2 1.5 2',material:'color:#747c78;roughness:1'});
+add('a-dodecahedron',{position:'5 1.1 -13',scale:'2.1 1.6 1.8',material:'color:#68736c;roughness:1'});
+add('a-box',{position:'0 3.2 -18',width:5,height:.35,depth:2,material:'color:#684a30'});
+add('a-text',{value:'GORILLA ADVENTURE',position:'0 4.4 -18',align:'center',width:8,color:'#eaffd9'});
+// A small cave and a wooden bridge landmark
+add('a-box',{position:'-17 1.3 -9',width:5,height:2.6,depth:1,material:'color:#5d6660'});
+add('a-box',{position:'-17 1 -8.43',width:2.8,height:2,depth:.12,material:'color:#101713'});
+add('a-torus',{position:'-17 1 -8.35',radius:1.55,radiusTubular:.22,material:'color:#6c776c'});
+for(let i=0;i<8;i++)add('a-box',{position:(7+i*.8)+' 1.1 -20',width:.72,height:.14,depth:2.1,material:'color:#8b6744'});
+// collision geometry is collected after the world has loaded
+const player=document.querySelector('#player'),left=document.querySelector('#leftHand'),right=document.querySelector('#rightHand');
+const hint=document.querySelector('#hint'),tagstatus=document.querySelector('#tagstatus'),menu=document.querySelector('#menu');
+let mode='casual',running=false,infected=false,velocity=new THREE.Vector3(),previous=new Map(),colliders=[],lastTick=0;
+document.querySelector('#casual').onclick=()=>selectMode('casual');
+document.querySelector('#infection').onclick=()=>selectMode('infection');
+function selectMode(m){mode=m;document.querySelector('#casual').classList.toggle('selected',m==='casual');document.querySelector('#infection').classList.toggle('selected',m==='infection');tagstatus.textContent=m.toUpperCase();document.querySelector('#start').textContent='ENTER '+m.toUpperCase();}
+document.querySelector('#start').onclick=()=>{menu.style.display='none';running=true;hint.textContent='Push your controller hands against the ground, trees and rocks to move. Press the VR button to enter your headset.';if(mode==='infection')spawnBots();else clearBots();};
+document.querySelector('#menuToggle').onclick=()=>{menu.style.display='flex';running=false;};
+function clearBots(){document.querySelector('#bots').innerHTML='';infected=false;}
+function spawnBots(){
+ clearBots();const colors=['#db744b','#e0b64c','#b7a0dc','#72b8c6','#d58cbd'];
+ for(let i=0;i<5;i++){const bot=add('a-sphere',{position:(-12+i*5)+' 1 '+(-14-(i%2)*5),radius:.48,material:'color:'+colors[i]+';roughness:1'},document.querySelector('#bots'));bot.dataset.infected='true';}
+ tagstatus.textContent='INFECTION • SURVIVOR';
+}
+function refreshColliders(){
+ colliders=[];forest.object3D.updateMatrixWorld(true);
+ forest.object3D.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();colliders.push(o);}});
+}
+setTimeout(refreshColliders,1800);
+function handWorld(el){const v=new THREE.Vector3();el.object3D.getWorldPosition(v);return v;}
+function collidingHand(p){
+ if(p.y<.19)return true;
+ const sphere=new THREE.Sphere(p,.14);
+ for(const mesh of colliders){const box=new THREE.Box3().setFromObject(mesh);if(box.min.y<.08&&box.max.y<.25)continue;if(box.intersectsSphere(sphere))return true;}
+ return false;
+}
+function updateHands(dt){
+ for(const [name,el] of [['l',left],['r',right]]){
+  const p=handWorld(el),old=previous.get(name);
+  if(old&&dt>0&&dt<.08&&collidingHand(p)){
+   const delta=p.clone().sub(old);
+   if(delta.length()>.001){velocity.addScaledVector(delta,-Math.min(1,dt*12)*7.5);if(velocity.length()>9)velocity.setLength(9);}
   }
-  const remain=Math.max(0,interval-(Date.now()-data.lastReward));
-  const h=Math.floor(remain/3600000),m=Math.floor(remain%3600000/60000),s=Math.floor(remain%60000/1000);
-  timer.textContent=remain===0?'Your +100 coin reward is ready! Open the shop to claim it.':'Next +100 coin reward in '+h+'h '+m+'m '+s+'s';
+  previous.set(name,p.clone());
  }
- function applyCosmetic(){
-  const camera=document.querySelector('[camera]');if(!camera)return;
-  let old=document.querySelector('#equipped-cosmetic');if(old)old.remove();
-  const item=items.find(x=>x.id===data.equipped);if(!item)return;
-  const g=document.createElement('a-entity');g.id='equipped-cosmetic';
-  if(item.kind==='crown'||item.kind==='beanie'){const shape=document.createElement('a-cone');shape.setAttribute('radius-bottom',item.kind==='crown' ? 0.25 : 0.3);shape.setAttribute('radius-top',item.kind==='crown' ? 0.13 : 0.24);shape.setAttribute('height',.22);shape.setAttribute('position','0 .34 -.42');shape.setAttribute('material','color:'+item.color+';metalness:.35');g.appendChild(shape)}
-  else if(item.kind==='halo'){const ring=document.createElement('a-torus');ring.setAttribute('radius','.25');ring.setAttribute('radius-tubular','.025');ring.setAttribute('position','0 .42 -.42');ring.setAttribute('material','color:'+item.color+';emissive:'+item.color);g.appendChild(ring)}
-  else if(item.kind==='glasses'){const bar=document.createElement('a-box');bar.setAttribute('width','.48');bar.setAttribute('height','.09');bar.setAttribute('depth','.04');bar.setAttribute('position','0 .03 -.43');bar.setAttribute('material','color:'+item.color);g.appendChild(bar)}
-  else if(item.kind==='horns'){for(const x of [-.2,.2]){const horn=document.createElement('a-cone');horn.setAttribute('radius-bottom','.09');horn.setAttribute('radius-top','0');horn.setAttribute('height','.28');horn.setAttribute('position',x+' .3 -.42');horn.setAttribute('rotation',x<0?'0 0 18':'0 0 -18');horn.setAttribute('material','color:'+item.color);g.appendChild(horn)}}
-  else if(item.kind==='antenna'){const stem=document.createElement('a-cylinder');stem.setAttribute('radius','.025');stem.setAttribute('height','.28');stem.setAttribute('position','0 .32 -.42');stem.setAttribute('material','color:'+item.color);g.appendChild(stem);const orb=document.createElement('a-sphere');orb.setAttribute('radius','.09');orb.setAttribute('position','0 .48 -.42');orb.setAttribute('material','color:'+item.color+';emissive:'+item.color);g.appendChild(orb)}
-  else {const band=document.createElement('a-torus');band.setAttribute('radius','.18');band.setAttribute('radius-tubular','.035');band.setAttribute('position','0 -.28 -.42');band.setAttribute('rotation','90 0 0');band.setAttribute('material','color:'+item.color);g.appendChild(band)}
-  camera.appendChild(g);
- }
- document.querySelector('#shopopen').onclick=()=>{claim();document.querySelector('#shop').style.display='block';render()};
- document.querySelector('#shopclose').onclick=()=>document.querySelector('#shop').style.display='none';
- const destinations={
-  forest:{pos:'0 1.6 5',label:'FOREST HUB'},
-  horror:{pos:'-13 1.6 -3',label:'HORROR MAP'},
-  up:{pos:'13 1.6 -3',label:'ONLY UP'},
-  staff:{pos:'0 1.6 8',label:'STAFF ROOM'},\n  food:{pos:'30 1.6 12',label:'FOOD COURT'},\n  arcade:{pos:'30 1.6 -18',label:'ARCADE'}
- };
- document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const d=destinations[b.dataset.map];document.querySelector('#player').setAttribute('position',d.pos);document.querySelector('#hint').textContent='Now visiting: '+d.label+' — movement is still yours to build.'});
- // Add a dedicated shop building beside the hub.
- const world=document.querySelector('#world');
- const shop=document.createElement('a-entity');shop.setAttribute('id','cosmetics-building');
- shop.innerHTML='<a-box position="20 1.5 8" width="8" height="3" depth="7" material="color:#173747;metalness:.25;roughness:.55"></a-box><a-box position="20 1.25 4.42" width="2.4" height="2.5" depth=".12" material="color:#06131b;emissive:#0b4e50;emissiveIntensity:.5"></a-box><a-text value="COSMETICS SHOP" position="20 3.45 4.25" align="center" width="6" color="#9ffff0"></a-text><a-text value="Open the shop menu\nwith the button above" position="20 1.6 4.2" align="center" width="3" color="#ffffff"></a-text><a-entity light="type:point;color:#42e5d2;intensity:1.2;distance:12" position="20 3 8"></a-entity>';
- world.appendChild(shop);
-
- // Build two explorable, furnished destinations. These are made from lightweight 3D primitives.
- const food=document.createElement('a-entity');food.id='food-court';
- food.innerHTML=`
- <a-plane position="30 .02 12" rotation="-90 0 0" width="30" height="24" material="color:#b7b6a7"></a-plane>
- <a-box position="30 3 0" width="30" height="6" depth=".5" material="color:#263b50"></a-box>
- <a-box position="30 3 24" width="30" height="6" depth=".5" material="color:#263b50"></a-box>
- <a-box position="15 3 12" width=".5" height="6" depth="24" material="color:#263b50"></a-box>
- <a-box position="45 3 12" width=".5" height="6" depth="24" material="color:#263b50"></a-box>
- <a-text value="FOOD COURT" position="30 5.3 .3" align="center" width="13" color="#fff4c8"></a-text>
- <a-box position="22 1.2 4" width="7" height="2.4" depth="2" material="color:#a94f2d"></a-box>
- <a-box position="22 2.55 4" width="7.3" height=".25" depth="2.2" material="color:#f2c66d"></a-box>
- <a-text value="PIZZA SLICE" position="22 2.9 2.9" align="center" width="5" color="#fff"></a-text>
- <a-box position="30 1.2 4" width="7" height="2.4" depth="2" material="color:#246b53"></a-box>
- <a-box position="30 2.55 4" width="7.3" height=".25" depth="2.2" material="color:#e9d59b"></a-box>
- <a-text value="BURGER BAR" position="30 2.9 2.9" align="center" width="5" color="#fff"></a-text>
- <a-box position="38 1.2 4" width="7" height="2.4" depth="2" material="color:#65468c"></a-box>
- <a-box position="38 2.55 4" width="7.3" height=".25" depth="2.2" material="color:#f4b8e8"></a-box>
- <a-text value="BOBA TEA" position="38 2.9 2.9" align="center" width="5" color="#fff"></a-text>
- <a-box position="22 1.7 2.85" width="5.8" height="1" depth=".08" material="color:#172331"></a-box>
- <a-text value="PIZZA 120c\nHOT & FRESH" position="22 1.8 2.78" align="center" width="3" color="#ffe7a5"></a-text>
- <a-box position="30 1.7 2.85" width="5.8" height="1" depth=".08" material="color:#172331"></a-box>
- <a-text value="BURGER 100c\nFRIES 60c" position="30 1.8 2.78" align="center" width="3" color="#ffe7a5"></a-text>
- <a-box position="38 1.7 2.85" width="5.8" height="1" depth=".08" material="color:#172331"></a-box>
- <a-text value="BOBA 80c\n3 FLAVORS" position="38 1.8 2.78" align="center" width="3" color="#ffe7a5"></a-text>
- <a-entity class="food-order" data-food="Pizza" data-price="120" geometry="primitive:box;width:1.3;height:.6;depth:.18" material="color:#ffcc55;opacity:.01;transparent:true" position="22 1.2 2.65"></a-entity>
- <a-entity class="food-order" data-food="Burger" data-price="100" geometry="primitive:box;width:1.3;height:.6;depth:.18" material="color:#ffcc55;opacity:.01;transparent:true" position="30 1.2 2.65"></a-entity>
- <a-entity class="food-order" data-food="Boba" data-price="80" geometry="primitive:box;width:1.3;height:.6;depth:.18" material="color:#ffcc55;opacity:.01;transparent:true" position="38 1.2 2.65"></a-entity>
- <a-cylinder position="23 .85 13" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder>
- <a-cylinder position="23 .4 13" radius=".12" height=".8" material="color:#665344"></a-cylinder>
- <a-cylinder position="37 .85 13" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder>
- <a-cylinder position="37 .4 13" radius=".12" height=".8" material="color:#665344"></a-cylinder>
- <a-box position="23 .55 11.7" width=".35" height="1.1" depth=".35" material="color:#c44d3e"></a-box><a-box position="23 1.1 11.7" width="1" height=".15" depth=".8" material="color:#c44d3e"></a-box>
- <a-box position="37 .55 11.7" width=".35" height="1.1" depth=".35" material="color:#3d78bb"></a-box><a-box position="37 1.1 11.7" width="1" height=".15" depth=".8" material="color:#3d78bb"></a-box>
- <a-cylinder position="23 .85 18" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder><a-cylinder position="23 .4 18" radius=".12" height=".8" material="color:#665344"></a-cylinder>
- <a-cylinder position="37 .85 18" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder><a-cylinder position="37 .4 18" radius=".12" height=".8" material="color:#665344"></a-cylinder>
- <a-text value="ORDER AT THE COUNTERS • CLICK A MENU TO BUY" position="30 4 10" align="center" width="12" color="#293747"></a-text>
- <a-entity light="type:point;color:#ffd18a;intensity:1.4;distance:25" position="30 5 12"></a-entity>`;
- world.appendChild(food);
- const arcade=document.createElement('a-entity');arcade.id='arcade-room';
- arcade.innerHTML=`
- <a-plane position="30 .02 -18" rotation="-90 0 0" width="30" height="24" material="color:#17172b"></a-plane>
- <a-box position="30 3 -30" width="30" height="6" depth=".5" material="color:#202039"></a-box>
- <a-box position="30 3 -6" width="30" height="6" depth=".5" material="color:#202039"></a-box>
- <a-box position="15 3 -18" width=".5" height="6" depth="24" material="color:#202039"></a-box>
- <a-box position="45 3 -18" width=".5" height="6" depth="24" material="color:#202039"></a-box>
- <a-text value="NEON ARCADE" position="30 5.2 -29.65" align="center" width="13" color="#ff7df2"></a-text>
- <a-entity class="arcade-machine" position="21 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#a52c6b"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#113b8c;emissiveIntensity:.8"></a-box><a-text value="SPACE\nBLAST" position="0 1.7 -.63" align="center" width="1.5" color="#7ceaff"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ff4f9a"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
- <a-entity class="arcade-machine" position="27 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#246c9d"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#087d77;emissiveIntensity:.8"></a-box><a-text value="MONKEY\nRACER" position="0 1.7 -.63" align="center" width="1.5" color="#8dffcf"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ffcf4c"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
- <a-entity class="arcade-machine" position="33 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#b27624"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#9c3d08;emissiveIntensity:.8"></a-box><a-text value="BANANA\nCATCH" position="0 1.7 -.63" align="center" width="1.5" color="#ffe67c"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ffcf4c"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
- <a-entity class="arcade-machine" position="39 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#385b9b"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#602c9c;emissiveIntensity:.8"></a-box><a-text value="COSMIC\nHOOPS" position="0 1.7 -.63" align="center" width="1.5" color="#d6a6ff"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ffcf4c"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
- <a-text value="CLICK A CABINET TO PLAY" position="30 3.7 -14" align="center" width="10" color="#b8caff"></a-text>
- <a-entity light="type:point;color:#a54bff;intensity:1.8;distance:25" position="30 5 -18"></a-entity>
- <a-entity light="type:point;color:#25dfff;intensity:1.2;distance:18" position="22 3 -12"></a-entity>`;
- world.appendChild(arcade);
- food.querySelectorAll('.food-order').forEach(el=>el.addEventListener('click',()=>{
-  const price=Number(el.dataset.price),name=el.dataset.food;
-  if(data.coins<price){document.querySelector('#hint').textContent='Not enough Adventure Coins for '+name+'!';return;}
-  data.coins-=price;save();document.querySelector('#hint').textContent='You bought '+name+'! Enjoy your food. (-'+price+' coins)';
- }));
- arcade.querySelectorAll('.arcade-machine').forEach((machine,i)=>machine.addEventListener('click',()=>{
-  const names=['Space Blast','Monkey Racer','Banana Catch','Cosmic Hoops'];
-  document.querySelector('#hint').textContent='Now playing '+names[i]+'! Arcade cabinet '+(i+1)+' selected. (Game mode prototype)';
- }));
-
-
- // Extra environmental dressing to make each destination feel like a place, not a blockout.
- const add=(parent,tag,attrs)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;};
- const forestDetails=document.createElement('a-entity');forestDetails.id='forest-environment-details';
- // Winding dirt trail through the hub.
- for(let i=0;i<13;i++){const z=7-i*2.3;add(forestDetails,'a-box',{position:(Math.sin(i*.55)*1.5)+' .035 '+z,rotation:'0 '+(Math.sin(i)*10)+' 0',width:'3.2',height:'.07',depth:'2.1',material:'color:#796044;roughness:1'});}
- // Additional varied trees, branch limbs, roots and ground plants.
- for(let i=0;i<24;i++){const x=-22+(i*9.7)%44,z=-27+((i*13.1)%48);if(Math.abs(x)<4&&z>0)continue;const h=3.5+(i%4)*.65;add(forestDetails,'a-cylinder',{position:x+' '+(h/2)+' '+z,radius:(.22+(i%3)*.07),height:h,material:'color:#493426;roughness:1'});add(forestDetails,'a-cone',{position:x+' '+(h+1.1)+' '+z,radiusBottom:(1.5+(i%3)*.3),radiusTop:'.08',height:3.2,material:'color:'+(i%2?'#254b31':'#315b38')+';roughness:1'});for(let b=0;b<2;b++)add(forestDetails,'a-cylinder',{position:(x+(b?-.65:.65))+' '+(h*.55)+' '+z,rotation:(b?'0 0 -55':'0 0 55'),radius:'.09',height:1.8,material:'color:#493426'});}
- for(let i=0;i<38;i++){const x=-18+(i*7.3)%36,z=-25+((i*5.9)%44);add(forestDetails,'a-sphere',{position:x+' .18 '+z,scale:'.28 .18 .35',material:'color:'+(i%2?'#496f3d':'#68864b')+';roughness:1'});}
- world.appendChild(forestDetails);
- // Horror zone: moonlit graveyard, broken fence, dead trees and lanterns.
- const horrorDetails=document.createElement('a-entity');horrorDetails.id='horror-environment-details';
- add(horrorDetails,'a-plane',{position:'-13 .06 -5',rotation:'-90 0 0',width:'18',height:'18',material:'color:#25282a;roughness:1'});
- for(let i=0;i<9;i++){const x=-21+i*2;add(horrorDetails,'a-box',{position:x+' .65 -14',width:'1.5',height:'1.3',depth:'.18',rotation:'0 0 '+(i%2?4:-4),material:'color:#777873;roughness:1'});add(horrorDetails,'a-box',{position:x+' 1.38 -14',width:'1.1',height:'.12',depth:'.2',material:'color:#777873'});}
- for(let i=0;i<6;i++){const x=-20+i*2.8,z=-1-(i%2)*5;add(horrorDetails,'a-cylinder',{position:x+' 2.2 '+z,radius:'.16',height:4.4,rotation:'0 0 '+(i%2?8:-10),material:'color:#292521'});for(let b=0;b<3;b++)add(horrorDetails,'a-cylinder',{position:(x+(b-1)*.6)+' 3.2 '+z,radius:'.07',height:2,rotation:'0 0 '+(b*35-40),material:'color:#292521'});}
- for(let i=0;i<4;i++){add(horrorDetails,'a-cylinder',{position:(-19+i*4)+' 1.2 -12',radius:'.09',height:2.4,material:'color:#4a4338'});add(horrorDetails,'a-sphere',{position:(-19+i*4)+' 2.5 -12',radius:'.18',material:'color:#ff4b27;emissive:#a51b08;emissiveIntensity:1.4'});}
- world.appendChild(horrorDetails);
- // Only Up: industrial construction site with scaffold poles, hazard stripes and rooftop platforms.
- const upDetails=document.createElement('a-entity');upDetails.id='only-up-details';
- for(let i=0;i<5;i++){const x=10.5+i*.9;add(upDetails,'a-cylinder',{position:x+' '+(1+i*.8)+' -6',radius:'.055',height:3+i*.5,material:'color:#555e67;metalness:.5'});add(upDetails,'a-cylinder',{position:(x+.45)+' '+(1.8+i*.8)+' -6',rotation:'0 0 90',radius:'.045',height:1.8,material:'color:#a2a8a8'});}
- for(let i=0;i<7;i++)add(upDetails,'a-box',{position:(11+i*.65)+' .58 -4.2',width:'.5',height:'.12',depth:'.12',rotation:'0 0 -25',material:'color:#f2c84b'}); 
- add(upDetails,'a-box',{position:'14 1.1 -4',width:'2.5',height:'.35',depth:'1.2',material:'color:#6c7378;roughness:.9'});
- world.appendChild(upDetails);
- // Food court finishing: ceiling beams, pendant lights, menu boards, food displays and queue rails.
- for(let x=18;x<=42;x+=4){add(food,'a-box',{position:x+' 5.7 12',width:'.16',height:'.18',depth:22,material:'color:#59616a'});add(food,'a-cylinder',{position:x+' 4.8 7',radius:'.055',height:1.2,material:'color:#b9a77f'});add(food,'a-sphere',{position:x+' 4.15 7',radius:'.24',material:'color:#ffe4a0;emissive:#ffb84d;emissiveIntensity:.45'});}
- for(let i=0;i<3;i++){const x=22+i*8;add(food,'a-box',{position:x+' 3.5 3.55',width:6.2,height:'.12',depth:'.12',material:'color:#d4c7a5'});add(food,'a-box',{position:x+' .55 7',width:'.12',height:1.1,depth:'.12',material:'color:#665344'});}
- add(food,'a-box',{position:'30 5.9 12',width:30,height:'.18',depth:24,material:'color:#d4d0c4'});
- // Arcade finishing: carpet lanes, ceiling strips, side wall trim and cabinet marquee lights.
- for(let i=0;i<5;i++){add(arcade,'a-box',{position:(18+i*6)+' .045 -18',width:'.12',height:'.035',depth:21,material:'color:'+(i%2?'#3a2354':'#164a65')});}
- for(let i=0;i<4;i++){add(arcade,'a-box',{position:(21+i*6)+' 2.95 -10.65',width:2.1,height:'.12',depth:'.12',material:'color:'+(i%2?'#ff4dbe':'#42dfff')+';emissive:'+(i%2?'#a31b70':'#087b9b')+';emissiveIntensity:.7'});}
- add(arcade,'a-box',{position:'30 5.8 -18',width:30,height:'.18',depth:24,material:'color:#17172b'});
-
-
- // Second environment pass: landmarks, practical props and stronger silhouettes.
- // Forest: cliffside waterfall, cave entrance, rope bridge and fallen logs.
- const landmarks=document.createElement('a-entity');landmarks.id='world-landmarks';
- const prop=(parent,tag,attrs)=>{const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);parent.appendChild(el);return el;};
- // Rocky waterfall cliff at the rear of the forest.
- prop(landmarks,'a-box',{position:'-20 3 -22',width:'8',height:'6',depth:'2',material:'color:#626d70;roughness:1'});
- prop(landmarks,'a-box',{position:'-20 5.9 -22',width:'8.5',height:'.25',depth:'2.3',material:'color:#394b42'});
- prop(landmarks,'a-box',{position:'-20 2.65 -20.88',width:'1.45',height:'5.1',depth:'.12',material:'color:#63c9d4;transparent:true;opacity:.78;roughness:.15'});
- for(let i=0;i<5;i++)prop(landmarks,'a-cylinder',{position:(-22+i*.8)+' .22 -18.5',radius:(.25+i*.05),height:'.12',material:'color:#91b9b3;transparent:true;opacity:.55'});
- prop(landmarks,'a-box',{position:'-20 .15 -18.9',width:'5',height:'.22',depth:'3',material:'color:#3b6c72;roughness:.3'});
- // Dark cave mouth with a rocky rim.
- prop(landmarks,'a-box',{position:'-4 1.7 -26',width:'6',height:'3.5',depth:'1.2',material:'color:#4c5554'});
- prop(landmarks,'a-box',{position:'-4 1.25 -25.34',width:'3.4',height:'2.5',depth:'.12',material:'color:#080e11;roughness:1'});
- prop(landmarks,'a-torus',{position:'-4 1.25 -25.25',radius:'1.8',radiusTubular:'.28',scale:'1 1.1 1',material:'color:#69716b;roughness:1'});
- prop(landmarks,'a-text',{value:'CAVE',position:'-4 3.9 -25.1',align:'center',width:'3',color:'#d2e0d5'});
- // Simple rope bridge across a shallow ravine.
- for(let i=0;i<7;i++){prop(landmarks,'a-box',{position:(4+i*.8)+' 1.2 -18',width:'.72',height:'.12',depth:'2.1',rotation:'0 0 '+(i%2?2:-2),material:'color:#8a6847;roughness:1'});}
- for(const x of [3.8,9.2]){prop(landmarks,'a-cylinder',{position:x+' 2 -18',radius:'.07',height:2,material:'color:#72543a'});prop(landmarks,'a-cylinder',{position:x+' 2.55 -18',rotation:'0 0 90',radius:'.045',height:5.5,material:'color:#b69a70'});}
- // Fallen trunks and stones add scale to the play space.
- for(let i=0;i<5;i++){const x=-12+i*5;prop(landmarks,'a-cylinder',{position:x+' .55 7',rotation:'0 0 90',radius:'.38',height:4.5,material:'color:#68452f;roughness:1'});prop(landmarks,'a-cylinder',{position:(x+2.25)+' .55 7',rotation:'0 0 90',radius:'.39',height:'.08',material:'color:#b18a5e'});}
- world.appendChild(landmarks);
- // Horror: boarded windows, roof ridge, porch posts and scattered grave markers.
- const haunted=document.createElement('a-entity');haunted.id='haunted-house-details';
- prop(haunted,'a-box',{position:'-13 3.15 -5',width:'7.8',height:'.2',depth:'4.1',rotation:'0 0 0',material:'color:#17191c'});
- prop(haunted,'a-box',{position:'-13 4.15 -5',width:'8.2',height:'.18',depth:'4.4',rotation:'0 0 0',material:'color:#202326'});
- for(const x of [-15.5,-10.5]){prop(haunted,'a-box',{position:x+' 2.1 -8.52',width:'1.15',height:'1.15',depth:'.1',material:'color:#080d12'});for(let j=0;j<2;j++)prop(haunted,'a-box',{position:x+' '+(1.9+j*.28)+' -8.43',width:'1.3',height:'.09',depth:'.08',rotation:'0 0 '+(j?12:-12),material:'color:#654b3c'});}
- for(const x of [-16,-10])prop(haunted,'a-cylinder',{position:x+' 1.5 -9',radius:'.12',height:3,material:'color:#302a26'});
- for(let i=0;i<8;i++){const x=-20+i*2;prop(haunted,'a-box',{position:x+' .42 -3',width:'.8',height:'.8',depth:'.2',rotation:'0 0 '+(i%2?5:-5),material:'color:#777b78'});prop(haunted,'a-text',{value:i%2?'RIP':'?',position:x+' .55 -2.87',align:'center',width:'.65',color:'#c7c7bd'});}
- world.appendChild(haunted);
- // Food court: kitchen equipment, display trays, stools, bins and realistic counter details.
- for(const x of [22,30,38]){
-  prop(food,'a-box',{position:x+' 1.05 5.1',width:'5.7',height:'.12',depth:'1.2',material:'color:#252b30;metalness:.35;roughness:.35'});
-  prop(food,'a-box',{position:x+' 2.05 3.05',width:'1.8',height:'.7',depth:'.08',material:'color:#101a22;metalness:.25'});
-  prop(food,'a-box',{position:x+' 2.48 3.05',width:'1.95',height:'.08',depth:'.12',material:'color:#d8bd80'});
-  for(let j=0;j<3;j++)prop(food,'a-cylinder',{position:(x-1.4+j*1.4)+' 1.48 4.8',radius:'.23',height:'.12',material:'color:'+(j===1?'#d9a54b':'#b7b9b4')});
-  prop(food,'a-box',{position:x+' .7 6.15',width:'.16',height:'1.4',depth:'.16',material:'color:#665344'});
- }
- // Tiny display food models on the counters.
- for(let i=0;i<3;i++){prop(food,'a-cylinder',{position:(21.2+i*.8)+' 1.55 4.2',radius:'.27',height:'.12',material:'color:#d89a45'});prop(food,'a-sphere',{position:(21.2+i*.8)+' 1.68 4.2',radius:'.2',scale:'1 .35 1',material:'color:#c84c32'});}
- for(let i=0;i<3;i++){prop(food,'a-cylinder',{position:(29.2+i*.8)+' 1.55 4.2',radius:'.25',height:'.14',material:'color:#b77a3a'});prop(food,'a-sphere',{position:(29.2+i*.8)+' 1.68 4.2',radius:'.22',scale:'1 .35 1',material:'color:#6d9b43'});}
- for(let i=0;i<3;i++){prop(food,'a-cylinder',{position:(37.2+i*.8)+' 1.75 4.2',radius:'.2',height:'.52',material:'color:'+(i%2?'#e8a4d1':'#a8d8e8')});prop(food,'a-cylinder',{position:(37.2+i*.8)+' 2.04 4.2',radius:'.04',height:'.22',material:'color:#f5e9d1'});}
- for(const x of [17,43]){prop(food,'a-box',{position:x+' .55 19',width:'.65',height:'1.1',depth:'.65',material:'color:#486d61'});prop(food,'a-box',{position:x+' 1.14 19',width:'.72',height:'.08',depth:'.72',material:'color:#a6b6aa'});}
- // Arcade: coin slots, button clusters, joysticks, speaker grilles and cabinet feet.
- arcade.querySelectorAll('.arcade-machine').forEach((machine,index)=>{
-  const color=['#ff5ab8','#42dfff','#ffcf4c','#b58aff'][index];
-  prop(machine,'a-box',{position:'0 .55 -.61',width:'.22',height:'.12',depth:'.05',material:'color:#d2d7dc;metalness:.8'});
-  prop(machine,'a-cylinder',{position:'-.42 1.02 -.84',radius:'.055',height:'.18',material:'color:#252b35'});
-  for(let j=0;j<3;j++)prop(machine,'a-sphere',{position:(-.15+j*.15)+' .98 -.83',radius:'.055',material:'color:'+color+';emissive:'+color+';emissiveIntensity:.3'});
-  for(let j=0;j<4;j++)prop(machine,'a-box',{position:(-.55+j*.36)+' .35 -.2',width:'.09',height:'.055',depth:'.08',material:'color:#424c5c'});
-  prop(machine,'a-box',{position:'0 2.32 0',width:'1.65',height:'.16',depth:'.86',material:'color:'+color+';emissive:'+color+';emissiveIntensity:.45'});
+}
+function desktopMove(dt){
+ const keys=scene.canvas?scene.canvas.ownerDocument:null;if(!keys)return;
+ const yaw=document.querySelector('#camera').object3D.rotation.y;
+ const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const k=window.__keys||{};let d=new THREE.Vector3();
+ if(k.KeyW)d.add(f);if(k.KeyS)d.sub(f);if(k.KeyD)d.add(r);if(k.KeyA)d.sub(r);
+ if(d.lengthSq())player.object3D.position.add(d.normalize().multiplyScalar(5*dt));
+}
+window.__keys={};window.addEventListener('keydown',e=>window.__keys[e.code]=true);window.addEventListener('keyup',e=>window.__keys[e.code]=false);
+function updateBots(dt){
+ const group=document.querySelector('#bots');if(mode!=='infection'||!running)return;
+ const p=player.object3D.position;
+ group.children.forEach((bot,i)=>{
+  const b=bot.object3D.position,dir=new THREE.Vector3(p.x-b.x,0,p.z-b.z),dist=dir.length();
+  if(dist>1.05){dir.normalize();b.addScaledVector(dir,dt*(infected?1.4:1.05));}
+  if(dist<1.25){if(!infected){infected=true;tagstatus.textContent='YOU ARE INFECTED!';hint.textContent='You are tagged! Chase the other gorillas and touch them to tag them.';bot.setAttribute('material','color:#e84b43');}else{bot.setAttribute('visible','false');}}
  });
- // Ceiling spotlights and wall-mounted decorative panels.
- for(let i=0;i<5;i++){prop(arcade,'a-cylinder',{position:(18+i*6)+' 5.55 -18',radius:'.28',height:'.12',material:'color:#d5d9ff;emissive:#7b8bff;emissiveIntensity:.6'});}
- for(let i=0;i<6;i++){prop(arcade,'a-box',{position:(17+i*4.8)+' 2.3 -29.65',width:'2.6',height:'1.1',depth:'.12',material:'color:'+(i%2?'#273a63':'#42265d')+';metalness:.25'});}
-
-
- // Third environment pass: natural ground variation, dense foliage, rock formations and atmospheric details.
- // Lightweight primitive dressing only; the player's movement code remains untouched.
- const nature=document.createElement('a-entity');nature.id='natural-world-pass';
- // Forest undergrowth: layered ferns, grass clumps, small plants and mossy stones.
- for(let i=0;i<76;i++){
-  const x=-24+((i*17.37)%48), z=-29+((i*11.83)%52);
-  if((Math.abs(x)<3.5&&z>-2&&z<9)||(x<-8&&x>-18&&z>-11&&z<1))continue;
-  const h=.22+(i%5)*.075, c=['#42633b','#557746','#71864b','#354f35'][i%4];
-  prop(nature,'a-cone',{position:x+' '+(h/2)+' '+z,radiusBottom:'.16',radiusTop:'.015',height:h,rotation:(i*19%18)+' '+(i*37%360)+' '+(i*13%16-8),material:'color:'+c+';roughness:1'});
-  if(i%3===0)prop(nature,'a-sphere',{position:x+' .12 '+z,scale:'.24 .12 .2',material:'color:#647d49;roughness:1'});
+}
+function frame(t){
+ const dt=lastTick?Math.min(.05,(t-lastTick)/1000):0;lastTick=t;
+ if(running){
+  if(scene.is('vr-mode')){updateHands(dt);velocity.y-=9.8*dt;player.object3D.position.addScaledVector(velocity,dt);if(player.object3D.position.y<0){player.object3D.position.y=0;if(velocity.y<0)velocity.y=0;}velocity.multiplyScalar(Math.pow(.985,dt*60));}
+  else desktopMove(dt);
+  updateBots(dt);
  }
- // Larger boulders with smaller stones around their bases.
- for(let i=0;i<18;i++){
-  const x=-23+(i*8.1)%46,z=-27+(i*9.7)%48;
-  if(Math.abs(x)<5&&z>0)continue;
-  prop(nature,'a-dodecahedron',{position:x+' '+(.35+(i%3)*.12)+' '+z,scale:(.65+(i%4)*.18)+' '+(.5+(i%3)*.13)+' '+(.7+(i%2)*.2),rotation:(i*13)+' '+(i*29)+' '+(i*7),material:'color:'+(i%2?'#68736d':'#59665f')+';roughness:1'});
-  for(let j=0;j<2;j++)prop(nature,'a-dodecahedron',{position:(x+(j?-.8:.75))+' .16 '+(z+.35),scale:'.28 .2 .32',material:'color:#727c72;roughness:1'});
- }
- // Tree roots and bark bands give the trunks more believable silhouettes.
- for(let i=0;i<24;i++){
-  const x=-22+(i*9.1)%44,z=-28+(i*12.7)%50;
-  if(Math.abs(x)<4&&z>0)continue;
-  for(let b=0;b<3;b++)prop(nature,'a-cylinder',{position:(x+(b-1)*.38)+' .16 '+(z+.12),rotation:'0 0 '+(b*28-28),radius:'.09',height:1.05,material:'color:#59402d;roughness:1'});
- }
- // Mushroom clusters and fallen branches as small environmental landmarks.
- for(let i=0;i<13;i++){
-  const x=-21+(i*3.9)%42,z=-24+(i*7.2)%44;
-  prop(nature,'a-cylinder',{position:x+' .13 '+z,radius:'.045',height:'.26',material:'color:#e1d8c2'});
-  prop(nature,'a-sphere',{position:x+' .29 '+z,scale:'.19 .09 .19',material:'color:'+(i%2?'#b84c3e':'#d6a45a')+';roughness:.8'});
- }
- // Atmospheric lamps and scattered wall/ground details for the horror destination.
- for(let i=0;i<7;i++){
-  const x=-21+i*2.7,z=-16;
-  prop(nature,'a-cylinder',{position:x+' 1.45 '+z,radius:'.055',height:2.9,material:'color:#34302b;roughness:1'});
-  prop(nature,'a-box',{position:x+' 2.95 '+z,width:'.42',height:'.16',depth:'.42',material:'color:#332a22'});
-  prop(nature,'a-sphere',{position:x+' 2.72 '+z,radius:'.13',material:'color:#ff9a45;emissive:#b83b12;emissiveIntensity:.7'});
- }
- // More architectural depth in the food court: storefront glazing, tiled floor insets and plants.
- for(let i=0;i<6;i++){
-  const x=17+i*4.8;
-  prop(nature,'a-box',{position:x+' 3.25 .27',width:3.9,height:2.1,depth:'.045',material:'color:#5b8790;metalness:.15;roughness:.25;opacity:.48;transparent:true'});
-  prop(nature,'a-box',{position:x+' 2.18 .22',width:'.07',height:2.2,depth:'.08',material:'color:#d1c9b6;metalness:.25'});
- }
- for(let i=0;i<8;i++){
-  const x=17+(i%4)*8,z=9+Math.floor(i/4)*7;
-  prop(nature,'a-cylinder',{position:x+' .38 '+z,radius:'.34',height:'.7',material:'color:#765b43'});
-  prop(nature,'a-sphere',{position:x+' 1.05 '+z,scale:'.55 .75 .55',material:'color:#39704b;roughness:1'});
- }
- // Arcade cabinet side illumination and wall-mounted poster frames.
- for(let i=0;i<4;i++){
-  const x=21+i*6;
-  prop(nature,'a-box',{position:x+' 1.15 -10.59',width:'.08',height:1.9,depth:'.06',material:'color:'+(i%2?'#ff55cb':'#43dfff')+';emissive:'+(i%2?'#b11a7d':'#087a9a')+';emissiveIntensity:.65'});
-  prop(nature,'a-box',{position:x+' 3.75 -29.48',width:2.7,height:1.5,depth:'.1',material:'color:'+(i%2?'#3a285a':'#1b4055')+';metalness:.25;roughness:.5'});
-  prop(nature,'a-box',{position:x+' 3.75 -29.39',width:2.35,height:1.15,depth:'.035',material:'color:'+(i%2?'#9b4cbb':'#277b9a')+';emissive:'+(i%2?'#57236d':'#10465b')+';emissiveIntensity:.25'});
- }
- world.appendChild(nature);
-
- // Photorealism pass: generate seamless, high-frequency surface maps and apply them
- // to opaque world materials. Geometry and movement are intentionally unchanged.
- const makeSurface=(kind,base)=>{
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
-  const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,256,256);
-  let seed=kind.length*991+base.length*137;
-  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-  for(let i=0;i<2600;i++){
-   const x=rand()*256,y=rand()*256,a=.025+rand()*.16;
-   ctx.fillStyle=rand()>.5?'rgba(255,255,255,'+a+')':'rgba(0,0,0,'+a+')';
-   const w=1+rand()*(kind==='stone'?8:kind==='wood'?3:5),h=1+rand()*(kind==='wood'?20:5);
-   ctx.fillRect(x,y,w,h);
-  }
-  if(kind==='wood'){
-   for(let i=0;i<34;i++){const y=rand()*256;ctx.strokeStyle='rgba(25,13,7,'+(.08+rand()*.18)+')';ctx.lineWidth=1+rand()*3;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(80,y-8,170,y+8,256,y+(rand()-.5)*10);ctx.stroke();}
-  }else if(kind==='stone'||kind==='concrete'){
-   for(let i=0;i<90;i++){const x=rand()*256,y=rand()*256;ctx.fillStyle='rgba(15,18,18,'+(.05+rand()*.13)+')';ctx.beginPath();ctx.ellipse(x,y,2+rand()*13,1+rand()*7,rand()*3,0,Math.PI*2);ctx.fill();}
-  }else if(kind==='grass'||kind==='foliage'){
-   for(let i=0;i<180;i++){const x=rand()*256,y=rand()*256;ctx.strokeStyle='rgba(15,45,18,'+(.08+rand()*.2)+')';ctx.lineWidth=1+rand()*2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rand()-.5)*8,y-3-rand()*14);ctx.stroke();}
-  }else if(kind==='tile'){
-   ctx.strokeStyle='rgba(20,25,28,.28)';ctx.lineWidth=3;
-   for(let i=0;i<=256;i+=64){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,256);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(256,i);ctx.stroke();}
-  }
-  const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);
-  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=2;return tex;
- };
- const surfaceMaps={
-  wood:makeSurface('wood','#65452f'),
-  bark:makeSurface('wood','#493426'),
-  stone:makeSurface('stone','#777b77'),
-  concrete:makeSurface('concrete','#85857d'),
-  grass:makeSurface('grass','#536b3e'),
-  foliage:makeSurface('foliage','#315b38'),
-  tile:makeSurface('tile','#b8b5a9'),
-  metal:makeSurface('metal','#626d75')
- };
- const applyRealSurfaces=()=>{
-  const root=document.querySelector('#world');if(!root||!root.object3D)return;
-  root.object3D.traverse(obj=>{
-   if(!obj.isMesh||!obj.material)return;
-   const mats=Array.isArray(obj.material)?obj.material:[obj.material];
-   for(const mat of mats){
-    if(!mat||mat.transparent||mat.opacity<.95||mat.emissive&&mat.emissive.getHex()>0x080808)continue;
-    const color=mat.color;if(!color)continue;
-    const hsl={};color.getHSL(hsl);
-    let key='concrete';
-    if(hsl.h>.19&&hsl.h<.43&&hsl.s>.2)key=hsl.l<.32?'foliage':'grass';
-    else if((hsl.h<.12||hsl.h>.92)&&hsl.s<.62&&hsl.l>.12)key='wood';
-    else if(hsl.s<.18&&hsl.l<.62)key='stone';
-    if(obj.geometry&&obj.geometry.type==='CylinderGeometry'&&key==='wood')key='bark';
-    if(obj.geometry&&obj.geometry.type==='PlaneGeometry'&&hsl.l>.45)key='tile';
-    mat.map=surfaceMaps[key];mat.color.set('#ffffff');mat.roughness=Math.max(mat.roughness||.7,.78);mat.needsUpdate=true;
-   }
-  });
- };
- setTimeout(applyRealSurfaces,900);
- setTimeout(applyRealSurfaces,2600);
- claim();render();applyCosmetic();
- setInterval(()=>{claim();render()},1000);
-})();
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+scene.addEventListener('enter-vr',()=>{document.querySelector('#menuToggle').style.display='block';hint.textContent='VR: Push down on the floor or push off tree trunks and rocks with your controller hands.';});
+scene.addEventListener('exit-vr',()=>{document.querySelector('#menuToggle').style.display='none';});
 </script>
-
-
-<script>
-(()=> {
- const CLIENT_ID='1585347241831567564';
- const REDIRECT_URI=location.origin+location.pathname;
- const status=document.querySelector('#discordStatus');
- const button=document.querySelector('#discordLink');
- const PROFILE_KEY='gorillaAdventureDiscordProfile';
- const showProfile=()=>{try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');if(p&&p.username){status.textContent='Discord: '+p.username;button.textContent='✓ Discord Linked';}else{status.textContent='Discord: Not linked';button.textContent='🔗 Link Discord';}}catch(e){status.textContent='Discord: Not linked';}};
- const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- const randomVerifier=()=>{const a=new Uint8Array(32);crypto.getRandomValues(a);return b64url(a);};
- async function start(){
-  try{
-   const verifier=randomVerifier(), state=randomVerifier();
-   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
-   const challenge=b64url(digest);
-   sessionStorage.setItem('ga_discord_verifier',verifier);
-   sessionStorage.setItem('ga_discord_state',state);
-   const q=new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:REDIRECT_URI,scope:'identify',state,code_challenge:challenge,code_challenge_method:'S256'});
-   location.href='https://discord.com/oauth2/authorize?'+q.toString();
-  }catch(e){alert('Discord login could not start. Open the game using its HTTPS GitHub Pages address.');}
- }
- async function finish(){
-  const params=new URLSearchParams(location.search), code=params.get('code');
-  if(!code)return;
-  const state=params.get('state'), savedState=sessionStorage.getItem('ga_discord_state'), verifier=sessionStorage.getItem('ga_discord_verifier');
-  history.replaceState({},document.title,REDIRECT_URI);
-  if(!state||!savedState||state!==savedState||!verifier){alert('Discord link failed: security check did not match. Please try again.');return;}
-  try{
-   const body=new URLSearchParams({client_id:CLIENT_ID,grant_type:'authorization_code',code,redirect_uri:REDIRECT_URI,code_verifier:verifier});
-   const tokenRes=await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
-   const token=await tokenRes.json();
-   if(!tokenRes.ok||!token.access_token)throw new Error(token.error_description||token.error||'Token exchange failed');
-   const meRes=await fetch('https://discord.com/api/users/@me',{headers:{Authorization:'Bearer '+token.access_token}});
-   const me=await meRes.json();
-   if(!meRes.ok||!me.id)throw new Error('Could not read Discord profile');
-   localStorage.setItem(PROFILE_KEY,JSON.stringify({id:me.id,username:me.global_name||me.username,linkedAt:Date.now()}));
-   sessionStorage.removeItem('ga_discord_verifier');sessionStorage.removeItem('ga_discord_state');
-   showProfile();
-   alert('Discord linked! Welcome, '+(me.global_name||me.username)+'.');
-  }catch(e){alert('Discord linking failed: '+e.message+' Please try again.');}
- }
- button.addEventListener('click',start);
- showProfile();
- finish();
-})();
-</script>
-
 </body></html>
