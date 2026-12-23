@@ -105,7 +105,7 @@ const timer=setInterval(()=>{
 #shopclose{float:right}#shopnote{color:#9bb8c0;font-size:13px}
 </style>
 <div id="gameui">
- <button data-map="forest">🌲 Forest</button><button data-map="horror">👻 Horror</button><button data-map="up">⬆️ Only Up</button><button data-map="staff">🔒 Staff Room</button><button id="shopopen">🛍️ Cosmetics Shop</button><button id="discordLink">🔗 Link Discord</button><div id="discordStatus">Discord: Not linked</div>
+ <button data-map="forest">🌲 Forest</button><button data-map="horror">👻 Horror</button><button data-map="up">⬆️ Only Up</button><button data-map="staff">🔒 Staff Room</button><button id="shopopen">🛍️ Cosmetics Shop</button><button data-map="food">🍔 Food Court</button><button data-map="arcade">🕹️ Arcade</button><button id="discordLink">🔗 Link Discord</button><div id="discordStatus">Discord: Not linked</div>
  <div id="wallet">🍌 4,000</div>
 </div>
 <section id="shop">
@@ -169,7 +169,7 @@ const timer=setInterval(()=>{
   forest:{pos:'0 1.6 5',label:'FOREST HUB'},
   horror:{pos:'-13 1.6 -3',label:'HORROR MAP'},
   up:{pos:'13 1.6 -3',label:'ONLY UP'},
-  staff:{pos:'0 1.6 8',label:'STAFF ROOM'}
+  staff:{pos:'0 1.6 8',label:'STAFF ROOM'},\n  food:{pos:'30 1.6 12',label:'FOOD COURT'},\n  arcade:{pos:'30 1.6 -18',label:'ARCADE'}
  };
  document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const d=destinations[b.dataset.map];document.querySelector('#player').setAttribute('position',d.pos);document.querySelector('#hint').textContent='Now visiting: '+d.label+' — movement is still yours to build.'});
  // Add a dedicated shop building beside the hub.
@@ -177,6 +177,71 @@ const timer=setInterval(()=>{
  const shop=document.createElement('a-entity');shop.setAttribute('id','cosmetics-building');
  shop.innerHTML='<a-box position="20 1.5 8" width="8" height="3" depth="7" material="color:#173747;metalness:.25;roughness:.55"></a-box><a-box position="20 1.25 4.42" width="2.4" height="2.5" depth=".12" material="color:#06131b;emissive:#0b4e50;emissiveIntensity:.5"></a-box><a-text value="COSMETICS SHOP" position="20 3.45 4.25" align="center" width="6" color="#9ffff0"></a-text><a-text value="Open the shop menu\nwith the button above" position="20 1.6 4.2" align="center" width="3" color="#ffffff"></a-text><a-entity light="type:point;color:#42e5d2;intensity:1.2;distance:12" position="20 3 8"></a-entity>';
  world.appendChild(shop);
+
+ // Build two explorable, furnished destinations. These are made from lightweight 3D primitives.
+ const food=document.createElement('a-entity');food.id='food-court';
+ food.innerHTML=`
+ <a-plane position="30 .02 12" rotation="-90 0 0" width="30" height="24" material="color:#b7b6a7"></a-plane>
+ <a-box position="30 3 0" width="30" height="6" depth=".5" material="color:#263b50"></a-box>
+ <a-box position="30 3 24" width="30" height="6" depth=".5" material="color:#263b50"></a-box>
+ <a-box position="15 3 12" width=".5" height="6" depth="24" material="color:#263b50"></a-box>
+ <a-box position="45 3 12" width=".5" height="6" depth="24" material="color:#263b50"></a-box>
+ <a-text value="FOOD COURT" position="30 5.3 .3" align="center" width="13" color="#fff4c8"></a-text>
+ <a-box position="22 1.2 4" width="7" height="2.4" depth="2" material="color:#a94f2d"></a-box>
+ <a-box position="22 2.55 4" width="7.3" height=".25" depth="2.2" material="color:#f2c66d"></a-box>
+ <a-text value="PIZZA SLICE" position="22 2.9 2.9" align="center" width="5" color="#fff"></a-text>
+ <a-box position="30 1.2 4" width="7" height="2.4" depth="2" material="color:#246b53"></a-box>
+ <a-box position="30 2.55 4" width="7.3" height=".25" depth="2.2" material="color:#e9d59b"></a-box>
+ <a-text value="BURGER BAR" position="30 2.9 2.9" align="center" width="5" color="#fff"></a-text>
+ <a-box position="38 1.2 4" width="7" height="2.4" depth="2" material="color:#65468c"></a-box>
+ <a-box position="38 2.55 4" width="7.3" height=".25" depth="2.2" material="color:#f4b8e8"></a-box>
+ <a-text value="BOBA TEA" position="38 2.9 2.9" align="center" width="5" color="#fff"></a-text>
+ <a-box position="22 1.7 2.85" width="5.8" height="1" depth=".08" material="color:#172331"></a-box>
+ <a-text value="PIZZA 120c\nHOT & FRESH" position="22 1.8 2.78" align="center" width="3" color="#ffe7a5"></a-text>
+ <a-box position="30 1.7 2.85" width="5.8" height="1" depth=".08" material="color:#172331"></a-box>
+ <a-text value="BURGER 100c\nFRIES 60c" position="30 1.8 2.78" align="center" width="3" color="#ffe7a5"></a-text>
+ <a-box position="38 1.7 2.85" width="5.8" height="1" depth=".08" material="color:#172331"></a-box>
+ <a-text value="BOBA 80c\n3 FLAVORS" position="38 1.8 2.78" align="center" width="3" color="#ffe7a5"></a-text>
+ <a-entity class="food-order" data-food="Pizza" data-price="120" geometry="primitive:box;width:1.3;height:.6;depth:.18" material="color:#ffcc55;opacity:.01;transparent:true" position="22 1.2 2.65"></a-entity>
+ <a-entity class="food-order" data-food="Burger" data-price="100" geometry="primitive:box;width:1.3;height:.6;depth:.18" material="color:#ffcc55;opacity:.01;transparent:true" position="30 1.2 2.65"></a-entity>
+ <a-entity class="food-order" data-food="Boba" data-price="80" geometry="primitive:box;width:1.3;height:.6;depth:.18" material="color:#ffcc55;opacity:.01;transparent:true" position="38 1.2 2.65"></a-entity>
+ <a-cylinder position="23 .85 13" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder>
+ <a-cylinder position="23 .4 13" radius=".12" height=".8" material="color:#665344"></a-cylinder>
+ <a-cylinder position="37 .85 13" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder>
+ <a-cylinder position="37 .4 13" radius=".12" height=".8" material="color:#665344"></a-cylinder>
+ <a-box position="23 .55 11.7" width=".35" height="1.1" depth=".35" material="color:#c44d3e"></a-box><a-box position="23 1.1 11.7" width="1" height=".15" depth=".8" material="color:#c44d3e"></a-box>
+ <a-box position="37 .55 11.7" width=".35" height="1.1" depth=".35" material="color:#3d78bb"></a-box><a-box position="37 1.1 11.7" width="1" height=".15" depth=".8" material="color:#3d78bb"></a-box>
+ <a-cylinder position="23 .85 18" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder><a-cylinder position="23 .4 18" radius=".12" height=".8" material="color:#665344"></a-cylinder>
+ <a-cylinder position="37 .85 18" radius="1.25" height=".18" material="color:#e8d9b9"></a-cylinder><a-cylinder position="37 .4 18" radius=".12" height=".8" material="color:#665344"></a-cylinder>
+ <a-text value="ORDER AT THE COUNTERS • CLICK A MENU TO BUY" position="30 4 10" align="center" width="12" color="#293747"></a-text>
+ <a-entity light="type:point;color:#ffd18a;intensity:1.4;distance:25" position="30 5 12"></a-entity>`;
+ world.appendChild(food);
+ const arcade=document.createElement('a-entity');arcade.id='arcade-room';
+ arcade.innerHTML=`
+ <a-plane position="30 .02 -18" rotation="-90 0 0" width="30" height="24" material="color:#17172b"></a-plane>
+ <a-box position="30 3 -30" width="30" height="6" depth=".5" material="color:#202039"></a-box>
+ <a-box position="30 3 -6" width="30" height="6" depth=".5" material="color:#202039"></a-box>
+ <a-box position="15 3 -18" width=".5" height="6" depth="24" material="color:#202039"></a-box>
+ <a-box position="45 3 -18" width=".5" height="6" depth="24" material="color:#202039"></a-box>
+ <a-text value="NEON ARCADE" position="30 5.2 -29.65" align="center" width="13" color="#ff7df2"></a-text>
+ <a-entity class="arcade-machine" position="21 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#a52c6b"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#113b8c;emissiveIntensity:.8"></a-box><a-text value="SPACE\nBLAST" position="0 1.7 -.63" align="center" width="1.5" color="#7ceaff"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ff4f9a"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
+ <a-entity class="arcade-machine" position="27 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#246c9d"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#087d77;emissiveIntensity:.8"></a-box><a-text value="MONKEY\nRACER" position="0 1.7 -.63" align="center" width="1.5" color="#8dffcf"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ffcf4c"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
+ <a-entity class="arcade-machine" position="33 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#b27624"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#9c3d08;emissiveIntensity:.8"></a-box><a-text value="BANANA\nCATCH" position="0 1.7 -.63" align="center" width="1.5" color="#ffe67c"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ffcf4c"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
+ <a-entity class="arcade-machine" position="39 0 -10"><a-box position="0 1.15 0" width="2" height="2.3" depth="1.1" material="color:#385b9b"></a-box><a-box position="0 1.65 -.57" width="1.5" height=".9" depth=".08" material="color:#07121e;emissive:#602c9c;emissiveIntensity:.8"></a-box><a-text value="COSMIC\nHOOPS" position="0 1.7 -.63" align="center" width="1.5" color="#d6a6ff"></a-text><a-box position="0 .85 -.62" width="1.3" height=".12" depth=".3" material="color:#262b49"></a-box><a-sphere position="-.35 .95 -.8" radius=".12" material="color:#ffcf4c"></a-sphere><a-sphere position=".35 .95 -.8" radius=".12" material="color:#4ce7ff"></a-sphere><a-box class="arcade-hit" position="0 1.3 -.72" width="1.8" height="2" depth=".2" material="color:#fff;opacity:.001;transparent:true"></a-box></a-entity>
+ <a-text value="CLICK A CABINET TO PLAY" position="30 3.7 -14" align="center" width="10" color="#b8caff"></a-text>
+ <a-entity light="type:point;color:#a54bff;intensity:1.8;distance:25" position="30 5 -18"></a-entity>
+ <a-entity light="type:point;color:#25dfff;intensity:1.2;distance:18" position="22 3 -12"></a-entity>`;
+ world.appendChild(arcade);
+ food.querySelectorAll('.food-order').forEach(el=>el.addEventListener('click',()=>{
+  const price=Number(el.dataset.price),name=el.dataset.food;
+  if(data.coins<price){document.querySelector('#hint').textContent='Not enough Adventure Coins for '+name+'!';return;}
+  data.coins-=price;save();document.querySelector('#hint').textContent='You bought '+name+'! Enjoy your food. (-'+price+' coins)';
+ }));
+ arcade.querySelectorAll('.arcade-machine').forEach((machine,i)=>machine.addEventListener('click',()=>{
+  const names=['Space Blast','Monkey Racer','Banana Catch','Cosmic Hoops'];
+  document.querySelector('#hint').textContent='Now playing '+names[i]+'! Arcade cabinet '+(i+1)+' selected. (Game mode prototype)';
+ }));
+
  claim();render();applyCosmetic();
  setInterval(()=>{claim();render()},1000);
 })();
