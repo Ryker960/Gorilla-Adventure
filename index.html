@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gorilla Adventure</title>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b;font-family:Arial,sans-serif}
+#loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#efffff;background:radial-gradient(ellipse at 50% 35%,#123b43 0,#091a27 48%,#030811 100%);transition:opacity .8s}
+#loading h1{font-size:clamp(2rem,7vw,5rem);letter-spacing:.09em;text-align:center;margin:0 18px;text-shadow:0 0 28px #24d8c5}
+#loading p{letter-spacing:.22em;color:#8bd9d4;text-align:center}
+.track{width:min(70vw,420px);height:9px;background:#233b49;border-radius:10px;overflow:hidden;margin-top:22px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#1ab5aa,#b6fff0);box-shadow:0 0 18px #35e7d1}
+#percent{color:#a4f7ec;margin-top:10px}
+#hint{position:fixed;z-index:10;left:50%;bottom:18px;transform:translateX(-50%);color:white;background:#07111bcc;padding:10px 16px;border-radius:8px;text-align:center;font-size:13px;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="loading"><p>WELCOME TO</p><h1>GORILLA ADVENTURE</h1><p>FOREST &nbsp; • &nbsp; HORROR &nbsp; • &nbsp; ONLY UP</p><div class="track"><div id="bar"></div></div><div id="percent">0%</div><p id="loadstatus">PREPARING YOUR WORLD...</p></div>
+<div id="hint">Movement is intentionally left for you to build. Use WASD to explore this desktop preview.</div>
+<a-scene id="game" embedded renderer="colorManagement:true; physicallyCorrectLights:true; antialias:true" shadow="type:pcfsoft" background="color: #07111b">
+ <a-assets timeout="10000"></a-assets>
+ <a-entity light="type:ambient;color:#b7c9d1;intensity:0.55"></a-entity>
+ <a-entity light="type:directional;color:#fff0d5;intensity:1.1;castShadow:true" position="-5 12 4"></a-entity>
+ <!-- sealed arrival chamber -->
+ <a-entity id="arrival" visible="true">
+  <a-box position="0 0 -4" width="8" height=".35" depth="8" material="color:#182a35;roughness:.75"></a-box>
+  <a-box position="0 2 -8" width="8" height="4" depth=".25" material="color:#142c37;metalness:.45;roughness:.4"></a-box>
+  <a-box position="-4 2 -4" width=".25" height="4" depth="8" material="color:#102631"></a-box>
+  <a-box position="4 2 -4" width=".25" height="4" depth="8" material="color:#102631"></a-box>
+  <a-box position="0 4 -4" width="8" height=".25" depth="8" material="color:#102631"></a-box>
+  <a-torus position="0 2.2 -7.82" radius="1.3" radius-tubular=".045" material="color:#38e4d0;emissive:#087d77;emissiveIntensity:1.2"></a-torus>
+  <a-text value="GORILLA ADVENTURE" align="center" width="6" position="0 2.2 -7.7" color="#b9fff5"></a-text>
+  <a-text value="PLEASE WAIT..." align="center" width="4" position="0 1.45 -7.7" color="#8accc8"></a-text>
+  <a-entity light="type:point;color:#28d8ca;intensity:1.8;distance:9" position="0 3 -4"></a-entity>
+ </a-entity>
+ <!-- main forest destination -->
+ <a-entity id="world" visible="false">
+  <a-plane rotation="-90 0 0" width="100" height="100" material="color:#344b32;roughness:1"></a-plane>
+  <a-sky color="#82979b"></a-sky>
+  <!-- forest trunks and layered canopies -->
+  <a-cylinder position="-9 2 -10" radius=".55" height="4" material="color:#493326"></a-cylinder><a-sphere position="-9 5 -10" radius="2.8" material="color:#193e2c;roughness:1"></a-sphere>
+  <a-cylinder position="9 2 -12" radius=".6" height="4" material="color:#493326"></a-cylinder><a-sphere position="9 5 -12" radius="3" material="color:#20452d"></a-sphere>
+  <a-cylinder position="-15 2 4" radius=".6" height="4" material="color:#493326"></a-cylinder><a-sphere position="-15 5 4" radius="3" material="color:#1d422c"></a-sphere>
+  <a-cylinder position="15 2 5" radius=".6" height="4" material="color:#493326"></a-cylinder><a-sphere position="15 5 5" radius="3" material="color:#1d422c"></a-sphere>
+  <a-cylinder position="-4 2 -20" radius=".5" height="4" material="color:#493326"></a-cylinder><a-sphere position="-4 5 -20" radius="2.5" material="color:#244b32"></a-sphere>
+  <a-cylinder position="5 2 -23" radius=".5" height="4" material="color:#493326"></a-cylinder><a-sphere position="5 5 -23" radius="2.5" material="color:#244b32"></a-sphere>
+  <!-- rock clusters -->
+  <a-dodecahedron position="-4 .6 -5" radius="1.1" material="color:#68736d;roughness:1"></a-dodecahedron>
+  <a-dodecahedron position="5 .45 -8" radius=".8" material="color:#626d68"></a-dodecahedron>
+  <a-text value="FOREST HUB" position="0 3 -10" align="center" width="8" color="#efffe8"></a-text>
+  <!-- horror portal and eerie cabin -->
+  <a-box position="-13 1.5 -5" width="7" height="3" depth="7" material="color:#101316;roughness:1"></a-box>
+  <a-box position="-13 3.3 -5" width="8" height=".25" depth="8" material="color:#292a2b"></a-box>
+  <a-box position="-13 1.1 -8.45" width="2.2" height="2.2" depth=".12" material="color:#4b1719;emissive:#4b090d;emissiveIntensity:.5"></a-box>
+  <a-text value="HORROR" position="-13 3.8 -8" align="center" width="5" color="#ff4a4a"></a-text>
+  <a-entity light="type:point;color:#ff2525;intensity:1.5;distance:12" position="-13 2.8 -5"></a-entity>
+  <a-plane position="-13 .03 -5" rotation="-90 0 0" width="12" height="12" material="color:#171a1c"></a-plane>
+  <a-fog type="exponential" color="#182027" density=".035"></a-fog>
+  <!-- Only Up tower with varied colored platforms -->
+  <a-text value="ONLY UP" position="13 2.5 -7" align="center" width="5" color="#b6eaff"></a-text>
+  <a-box position="13 .3 -7" width="5" height=".5" depth="5" material="color:#394b60"></a-box>
+  <a-box position="13 1.2 -7" width="2.4" height=".35" depth="2.4" material="color:#2c9caa"></a-box>
+  <a-box position="14.5 2.4 -8" width="2" height=".35" depth="2" material="color:#527dc1"></a-box>
+  <a-box position="12 3.6 -9.5" width="2" height=".35" depth="2" material="color:#8b6bc1"></a-box>
+  <a-box position="13.5 4.8 -11" width="2" height=".35" depth="2" material="color:#c18b55"></a-box>
+  <a-box position="12 6 -12.5" width="2" height=".35" depth="2" material="color:#b6a84e"></a-box>
+  <!-- staff room -->
+  <a-box position="0 1.5 14" width="9" height="3" depth="7" material="color:#252e3a;metalness:.35"></a-box>
+  <a-box position="0 1.2 10.42" width="2" height="2.4" depth=".12" material="color:#101820"></a-box>
+  <a-text value="STAFF ONLY" position="0 3.4 10.1" align="center" width="5" color="#54d9ff"></a-text>
+  <a-box position="0 .9 12.5" width="3.5" height=".25" depth="1.3" material="color:#46515b"></a-box>
+  <a-box position="0 1.55 12.1" width="2.2" height=".8" depth=".12" material="color:#07121c;emissive:#063d50;emissiveIntensity:.7"></a-box>
+  <a-text value="OWNER PANEL\nMovement is yours to add" position="0 1.55 12" align="center" width="2" color="#9df4ff"></a-text>
+ </a-entity>
+ <a-entity id="player" position="0 1.6 0">
+  <a-camera wasd-controls="acceleration:25" look-controls="pointerLockEnabled:true">
+   <a-cursor color="#9affed" fuse="false"></a-cursor>
+  </a-camera>
+ </a-entity>
+</a-scene>
+<script>
+const scene=document.querySelector('#game'), arrival=document.querySelector('#arrival'), world=document.querySelector('#world');
+const bar=document.querySelector('#bar'), percent=document.querySelector('#percent'), status=document.querySelector('#loadstatus'), loading=document.querySelector('#loading'), player=document.querySelector('#player');
+let value=0;
+const timer=setInterval(()=>{
+ value=Math.min(100,value+Math.ceil(Math.random()*8));
+ bar.style.width=value+'%'; percent.textContent=value+'%';
+ if(value>=100){
+  clearInterval(timer); status.textContent='WORLD READY';
+  setTimeout(()=>{arrival.setAttribute('visible','false');world.setAttribute('visible','true');player.setAttribute('position','0 1.6 5');loading.style.opacity='0';setTimeout(()=>loading.remove(),850);document.querySelector('#hint').textContent='Desktop preview: click to look, WASD to move. Add your own Gorilla locomotion in game.js.';},500);
+ }
+},170);
+</script>
+</body></html>
