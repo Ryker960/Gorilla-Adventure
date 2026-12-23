@@ -7,7 +7,7 @@
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b;font-family:Arial,sans-serif}
-#loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#efffff;background:radial-gradient(ellipse at 50% 35%,#123b43 0,#091a27 48%,#030811 100%);transition:opacity .8s}
+#loading{position:fixed;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%);width:min(82vw,440px);box-sizing:border-box;padding:22px 18px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#efffff;background:linear-gradient(145deg,#09202beF,#07111beF);border:1px solid #45d9ca;border-radius:18px;box-shadow:0 0 35px #18c9b455;transition:opacity .8s;backdrop-filter:blur(8px)}
 #loading h1{font-size:clamp(2rem,7vw,5rem);letter-spacing:.09em;text-align:center;margin:0 18px;text-shadow:0 0 28px #24d8c5}
 #loading p{letter-spacing:.22em;color:#8bd9d4;text-align:center}
 .track{width:min(70vw,420px);height:9px;background:#233b49;border-radius:10px;overflow:hidden;margin-top:22px}
@@ -17,7 +17,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b;fon
 </style>
 </head>
 <body>
-<div id="loading"><p>WELCOME TO</p><h1>GORILLA ADVENTURE</h1><p>FOREST &nbsp; • &nbsp; HORROR &nbsp; • &nbsp; ONLY UP</p><div class="track"><div id="bar"></div></div><div id="percent">0%</div><p id="loadstatus">PREPARING YOUR WORLD...</p></div>
+<div id="loading"><p>3D WORLD LOADING</p><h1>GORILLA ADVENTURE</h1><p>GETTING THE MAIN MAP READY</p><div class="track"><div id="bar"></div></div><div id="percent">0%</div><p id="loadstatus">PREPARING YOUR WORLD...</p></div>
 <div id="hint">Movement is intentionally left for you to build. Use WASD to explore this desktop preview.</div>
 <a-scene id="game" embedded renderer="colorManagement:true; physicallyCorrectLights:true; antialias:true" shadow="type:pcfsoft" background="color: #07111b">
  <a-assets timeout="10000"></a-assets>
@@ -30,7 +30,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b;fon
   <a-box position="-4 2 -4" width=".25" height="4" depth="8" material="color:#102631"></a-box>
   <a-box position="4 2 -4" width=".25" height="4" depth="8" material="color:#102631"></a-box>
   <a-box position="0 4 -4" width="8" height=".25" depth="8" material="color:#102631"></a-box>
-  <a-torus position="0 2.2 -7.82" radius="1.3" radius-tubular=".045" material="color:#38e4d0;emissive:#087d77;emissiveIntensity:1.2"></a-torus>
+  <a-torus position="0 2.2 -7.82" radius="1.3" radius-tubular=".045" rotation="0 0 0" animation="property:rotation;to:0 360 360;dur:5000;loop:true;easing:linear" material="color:#38e4d0;emissive:#087d77;emissiveIntensity:1.2"></a-torus>\n  <a-torus position="0 2.2 -7.8" radius="1.05" radius-tubular=".018" rotation="65 0 0" animation="property:rotation;to:425 360 360;dur:7000;loop:true;easing:linear" material="color:#b6fff0;emissive:#38e4d0;emissiveIntensity:.8"></a-torus>\n  <a-box id="loading3dbar" position="0 .85 -7.78" width="2.8" height=".12" depth=".08" scale=".01 1 1" material="color:#42e5d2;emissive:#087d77;emissiveIntensity:1"></a-box>\n  <a-text value="LOADING MAIN MAP" align="center" width="4" position="0 .55 -7.7" color="#b9fff5"></a-text>
   <a-text value="GORILLA ADVENTURE" align="center" width="6" position="0 2.2 -7.7" color="#b9fff5"></a-text>
   <a-text value="PLEASE WAIT..." align="center" width="4" position="0 1.45 -7.7" color="#8accc8"></a-text>
   <a-entity light="type:point;color:#28d8ca;intensity:1.8;distance:9" position="0 3 -4"></a-entity>
@@ -86,7 +86,7 @@ const bar=document.querySelector('#bar'), percent=document.querySelector('#perce
 let value=0;
 const timer=setInterval(()=>{
  value=Math.min(100,value+Math.ceil(Math.random()*8));
- bar.style.width=value+'%'; percent.textContent=value+'%';
+ bar.style.width=value+'%'; percent.textContent=value+'%'; const bar3d=document.querySelector('#loading3dbar'); if(bar3d){bar3d.setAttribute('scale',Math.max(.01,value/100)+' 1 1');bar3d.setAttribute('position',(-1.4+1.4*Math.max(.01,value/100))+' .85 -7.78');}
  if(value>=100){
   clearInterval(timer); status.textContent='WORLD READY';
   setTimeout(()=>{arrival.setAttribute('visible','false');world.setAttribute('visible','true');player.setAttribute('position','0 1.6 5');loading.style.opacity='0';setTimeout(()=>loading.remove(),850);document.querySelector('#hint').textContent='Desktop preview: click to look, WASD to move. Add your own Gorilla locomotion in game.js.';},500);
