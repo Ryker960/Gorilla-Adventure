@@ -3,7 +3,55 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gorilla Adventure — Forest</title>
-<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js">
+// Shop and staff-room features
+const gameTools=document.querySelector('#gameTools'),shopPanel=document.querySelector('#shopPanel'),ownerPanel=document.querySelector('#ownerPanel');
+let coins=Number(localStorage.getItem('ga_coins')||500);
+let owned=JSON.parse(localStorage.getItem('ga_owned')||'["Classic Fur"]');
+let equipped=localStorage.getItem('ga_equipped')||'Classic Fur';
+const cosmetics=[
+ {name:'Classic Fur',price:0,color:'#765033',type:'fur'},
+ {name:'Golden Crown',price:150,color:'#ffd447',type:'crown'},
+ {name:'Neon Halo',price:200,color:'#52f4ff',type:'halo'},
+ {name:'Demon Horns',price:175,color:'#d64b4b',type:'horns'},
+ {name:'Pixel Shades',price:125,color:'#62d9ff',type:'glasses'},
+ {name:'Blue Beanie',price:100,color:'#397ce8',type:'hat'},
+ {name:'Alien Antenna',price:225,color:'#8bff69',type:'antenna'},
+ {name:'Gold Wristband',price:75,color:'#ffd447',type:'wrist'}
+];
+function saveShop(){localStorage.setItem('ga_coins',coins);localStorage.setItem('ga_owned',JSON.stringify(owned));localStorage.setItem('ga_equipped',equipped);document.querySelector('#coinBalance').textContent=coins;}
+function renderShop(){
+ const root=document.querySelector('#shopItems');root.innerHTML='';
+ cosmetics.forEach(c=>{const item=document.createElement('div');item.className='shopItem';const bought=owned.includes(c.name);item.innerHTML='<b>'+c.name+'</b><div style="color:#ffe58a;margin-top:5px">'+(c.price?c.price+' coins':'FREE')+'</div><button>'+(equipped===c.name?'EQUIPPED':bought?'EQUIP':'BUY')+'</button>';item.querySelector('button').onclick=()=>{if(!bought){if(coins<c.price){hint.textContent='Not enough coins for '+c.name+'.';return;}coins-=c.price;owned.push(c.name);}equipped=c.name;saveShop();applyCosmetic();renderShop();};root.appendChild(item);});
+ saveShop();
+}
+let cosmeticNode=null;
+function applyCosmetic(){
+ if(cosmeticNode)cosmeticNode.remove();
+ const c=cosmetics.find(x=>x.name===equipped)||cosmetics[0];
+ const group=document.createElement('a-entity');group.setAttribute('id','equippedCosmetic');group.setAttribute('position','0 1.36 -0.12');player.appendChild(group);cosmeticNode=group;
+ const make=(tag,attrs)=>{const e=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));group.appendChild(e);};
+ if(c.type==='crown'){make('a-torus',{position:'0 .05 0',radius:.23,'radius-tubular':.055,material:'color:'+c.color});for(let i=-1;i<=1;i++)make('a-cone',{position:(i*.13)+' .18 0',radiusBottom:.07,radiusTop:0,height:.2,material:'color:'+c.color});}
+ if(c.type==='halo')make('a-torus',{position:'0 .25 0',rotation:'90 0 0',radius:.3,'radius-tubular':.035,material:'color:'+c.color,'emissive':c.color});
+ if(c.type==='horns'){for(let i of [-1,1])make('a-cone',{position:(i*.2)+' .1 0',rotation:'0 0 '+(i*22),radiusBottom:.09,radiusTop:0,height:.32,material:'color:'+c.color});}
+ if(c.type==='hat'||c.type==='fur')make('a-sphere',{position:'0 .02 0',radius:.24,scale:'1 .45 1',material:'color:'+c.color});
+ if(c.type==='glasses'){make('a-box',{position:'0 -.06 -.24',width:.48,height:.09,depth:.04,material:'color:'+c.color});}
+ if(c.type==='antenna'){make('a-cylinder',{position:'0 .22 0',height:.3,radius:.025,material:'color:'+c.color});make('a-sphere',{position:'0 .39 0',radius:.09,material:'color:'+c.color,'emissive':c.color});}
+ if(c.type==='wrist')make('a-torus',{position:'0 -.42 0',rotation:'90 0 0',radius:.18,'radius-tubular':.035,material:'color:'+c.color});
+}
+document.querySelector('#openShop').onclick=()=>{shopPanel.style.display='flex';renderShop();};
+document.querySelector('#closeShop').onclick=()=>shopPanel.style.display='none';
+document.querySelector('#openStaff').onclick=()=>{ownerPanel.style.display='flex';};
+document.querySelector('#closeOwner').onclick=()=>ownerPanel.style.display='none';
+document.querySelector('#ownerMode').onclick=()=>{selectMode(mode==='casual'?'infection':'casual');if(mode==='infection')spawnBots();else clearBots();};
+document.querySelector('#ownerBots').onclick=()=>{selectMode('infection');spawnBots();};
+document.querySelector('#ownerClear').onclick=()=>clearBots();
+document.querySelector('#ownerSpawn').onclick=()=>{player.object3D.position.set(0,0,6);velocity.set(0,0,0);};
+document.querySelector('#start').addEventListener('click',()=>{gameTools.style.display='flex';applyCosmetic();});
+document.querySelector('#menuToggle').addEventListener('click',()=>{gameTools.style.display='none';shopPanel.style.display='none';ownerPanel.style.display='none';});
+saveShop();
+
+</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09150e;font-family:Arial,sans-serif}
 #menu{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#06150dcc,#07140eee),radial-gradient(ellipse at center,#315d35,#07140e);color:#fff}
@@ -31,6 +79,28 @@ button:active{transform:scale(.98)}button.selected{background:#78b84b;color:#102
 <div id="hud"><div class="pill">🌲 FOREST</div><div class="pill" id="tagstatus">CASUAL</div></div>
 <button id="menuToggle">MODE MENU</button>
 <div id="hint">Choose a mode to begin.</div>
+<style>
+#gameTools{position:fixed;z-index:30;left:12px;top:108px;display:none;gap:7px;flex-direction:column}
+#gameTools button{font-size:12px;padding:9px;background:#183b25eF}
+#shopPanel,#ownerPanel{position:fixed;z-index:40;inset:0;display:none;align-items:center;justify-content:center;background:#000b;color:#fff}
+.toolCard{width:min(92vw,520px);max-height:85vh;overflow:auto;background:#10271f;border:2px solid #9bd977;border-radius:18px;padding:18px}
+.toolCard h2{color:#c7ff9d;margin:0 0 8px}.shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shopItem{border:1px solid #729b60;border-radius:12px;padding:10px;background:#193a28}.shopItem button{width:100%;margin-top:7px;padding:9px;font-size:13px}
+.closeTool{margin-top:12px;width:100%}.toolRow{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0}
+#coinHud{color:#ffe58a}
+</style>
+<div id="gameTools">
+<button id="openShop">🛍️ COSMETICS SHOP</button>
+<button id="openStaff">🔒 STAFF ROOM</button>
+</div>
+<div id="shopPanel"><div class="toolCard"><h2>🌟 COSMETICS SHOP</h2><div class="toolRow"><b>Coins: <span id="coinBalance">500</span> 🪙</b><small>Saved on this device</small></div><div id="shopItems" class="shopGrid"></div><button class="closeTool" id="closeShop">CLOSE SHOP</button></div></div>
+<div id="ownerPanel"><div class="toolCard"><h2>👑 STAFF ROOM — OWNER PANEL</h2><p>Local owner tools for this game build.</p>
+<div class="toolRow"><span>Game mode</span><button id="ownerMode">Switch mode</button></div>
+<div class="toolRow"><span>Spawn infection bots</span><button id="ownerBots">Spawn bots</button></div>
+<div class="toolRow"><span>Clear bots</span><button id="ownerClear">Clear bots</button></div>
+<div class="toolRow"><span>Return to forest spawn</span><button id="ownerSpawn">Teleport</button></div>
+<p style="font-size:12px;color:#c5d9bd">These controls only affect your current browser session. They are not online moderation tools.</p>
+<button class="closeTool" id="closeOwner">CLOSE PANEL</button></div></div>
+
 <a-scene id="scene" renderer="antialias:false;colorManagement:true;physicallyCorrectLights:false" vr-mode-ui="enabled:true;enterVRButton: true" background="color:#9bb6a0" fog="type:linear;color:#9bb6a0;near:25;far:85">
 <a-assets></a-assets>
 <a-entity light="type:ambient;color:#d9e9d1;intensity:0.75"></a-entity>
@@ -39,6 +109,14 @@ button:active{transform:scale(.98)}button.selected{background:#78b84b;color:#102
 <a-entity id="forest">
 <a-plane id="ground" rotation="-90 0 0" width="110" height="110" position="0 0 0" material="color:#476b3d;roughness:1"></a-plane>
 <!-- forest trees -->
+
+<!-- Staff cabin and owner panel entrance -->
+<a-box position="14 1.5 5" width="6" height="3" depth="5" material="color:#4a3828"></a-box>
+<a-box position="14 1.55 2.43" width="2.2" height="2.5" depth=".08" material="color:#18251c"></a-box>
+<a-box position="14 3.2 5" width="6.5" height=".35" depth="5.5" material="color:#65482f"></a-box>
+<a-text value="STAFF ROOM" position="14 3.55 2.35" align="center" width="5" color="#ffe58a"></a-text>
+<a-cylinder position="14 .12 8.4" radius="1.2" height=".18" material="color:#8bd96a;emissive:#244b20"></a-cylinder>
+<a-text value="STAFF" position="14 .35 8.4" align="center" width="3" color="#ffffff"></a-text>
 </a-entity>
 <a-entity id="player" position="0 0 6">
 <a-camera id="camera" position="0 1.6 0" wasd-controls="enabled:false" look-controls="pointerLockEnabled:true"></a-camera>
