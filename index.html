@@ -46,7 +46,8 @@ document.querySelector('#closeOwner').onclick=()=>ownerPanel.style.display='none
 document.querySelector('#ownerMode').onclick=()=>{selectMode(mode==='casual'?'infection':'casual');if(mode==='infection')spawnBots();else clearBots();};
 document.querySelector('#ownerBots').onclick=()=>{selectMode('infection');spawnBots();};
 document.querySelector('#ownerClear').onclick=()=>clearBots();
-document.querySelector('#ownerSpawn').onclick=()=>{player.object3D.position.set(0,0,6);velocity.set(0,0,0);};
+document.querySelector('#ownerSpawn').onclick=()=>{player.object3D.position.set(0,0,6);velocity.set(0,0,0);lastSafePosition.set(0,0,6);lastPlayerPosition.set(0,0,6);};
+document.querySelector('#ownerAntiCheat').onclick=()=>{antiCheatEnabled=!antiCheatEnabled;document.querySelector('#acStatus').textContent=antiCheatEnabled?'ON':'OFF';document.querySelector('#acStatus').style.color=antiCheatEnabled?'#9cff82':'#ff9b82';};
 document.querySelector('#start').addEventListener('click',()=>{gameTools.style.display='flex';applyCosmetic();});
 document.querySelector('#menuToggle').addEventListener('click',()=>{gameTools.style.display='none';shopPanel.style.display='none';ownerPanel.style.display='none';});
 saveShop();
@@ -98,6 +99,9 @@ button:active{transform:scale(.98)}button.selected{background:#78b84b;color:#102
 <div class="toolRow"><span>Spawn infection bots</span><button id="ownerBots">Spawn bots</button></div>
 <div class="toolRow"><span>Clear bots</span><button id="ownerClear">Clear bots</button></div>
 <div class="toolRow"><span>Return to forest spawn</span><button id="ownerSpawn">Teleport</button></div>
+<div class="toolRow"><span>Anti-cheat</span><b id="acStatus" style="color:#9cff82">ON</b></div>
+<div class="toolRow"><span>Anti-cheat action</span><button id="ownerAntiCheat">Toggle</button></div>
+<div class="toolRow"><span>Last detection</span><b id="acLast">None</b></div>
 <p style="font-size:12px;color:#c5d9bd">These controls only affect your current browser session. They are not online moderation tools.</p>
 <button class="closeTool" id="closeOwner">CLOSE PANEL</button></div></div>
 
@@ -157,6 +161,7 @@ const scene=document.querySelector('#scene');
 const player=document.querySelector('#player'),left=document.querySelector('#leftHand'),right=document.querySelector('#rightHand');
 const hint=document.querySelector('#hint'),tagstatus=document.querySelector('#tagstatus'),menu=document.querySelector('#menu');
 let mode='casual',running=false,infected=false,velocity=new THREE.Vector3(),previous=new Map(),colliders=[],lastTick=0;
+let antiCheatEnabled=true,acLastDetection='None',lastSafePosition=new THREE.Vector3(0,0,6),lastPlayerPosition=new THREE.Vector3(0,0,6),suspiciousTicks=0;
 document.querySelector('#casual').onclick=()=>selectMode('casual');
 document.querySelector('#infection').onclick=()=>selectMode('infection');
 function selectMode(m){mode=m;document.querySelector('#casual').classList.toggle('selected',m==='casual');document.querySelector('#infection').classList.toggle('selected',m==='infection');tagstatus.textContent=m.toUpperCase();document.querySelector('#start').textContent='ENTER '+m.toUpperCase();}
